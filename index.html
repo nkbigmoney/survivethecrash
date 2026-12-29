@@ -4,5 +4,45 @@
 <meta name="description" content="Run an investment firm through 19 real market crashes, from the railroad panic of 1873 to the tariff crash of 2025. Real prices, real events, free to play.">
 <link rel="canonical" href="https://survivethecrash.vercel.app/"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="theme-color" content="#dfe8f1">
 <meta property="og:title" content="Survive the Crash"><meta property="og:description" content="Run an investment firm through every great market crash since 1873. The prices are real."><meta property="og:image" content="https://survivethecrash.vercel.app/share.png"><meta property="og:url" content="https://survivethecrash.vercel.app/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-</head><body><div id="app"></div><div id="say" role="status" aria-live="polite"></div><script type="module" src="/src/main.ts"></script>
+<style>
+/* Opening: the market falls, climbs back, and the logo glides into the header. In the page itself, so it starts before anything else has loaded. */
+.intro{display:none}
+html[data-intro]{background:#14213d}
+html[data-intro] .intro{display:block;position:fixed;inset:0;z-index:200;pointer-events:none}
+html[data-intro] :is(.brand,.back) img{opacity:0}
+html[data-intro] #app *{animation-play-state:paused!important}
+.intro i{position:absolute;inset:0;background:#14213d}
+.intro svg{--s:min(190px,46vw);position:absolute;left:calc(50% - var(--s)/2);top:calc(50% - var(--s)/2);width:var(--s);height:var(--s);transform-origin:0 0;will-change:transform}
+.intro path{fill:none;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 2}
+.intro .down{stroke:#ff5a4e;animation:intro-down .62s cubic-bezier(.55,0,.35,1) both}
+.intro .up{stroke:#fff;animation:intro-up .34s .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes intro-down{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes intro-up{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+</style>
+</head><body>
+<script>try{if(!sessionStorage.getItem('sc_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('sc_intro','1');document.documentElement.setAttribute('data-intro','')}}catch(e){}</script>
+<div class="intro" aria-hidden="true"><i></i><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#14213d"/><path class="down" pathLength="1" stroke="#ff5a4e" d="M8 26 18 18 26 23 36 48 43 38"/><path class="up" pathLength="1" stroke="#fff" d="M43 38 56 16"/></svg></div>
+<script>
+(function(){
+  // First page of a visit only, never with reduced motion, and it never blocks a click.
+  var root=document.documentElement,box=document.querySelector('.intro'),art=box.querySelector('svg'),tries=0,done=false;
+  if(!root.hasAttribute('data-intro'))return;
+  function end(){root.removeAttribute('data-intro')}
+  function land(){
+    if(done)return;
+    var page=document.getElementById('app'),to=document.querySelector('.brand img,.back img');
+    if(!page.firstChild&&tries++<30)return setTimeout(land,60); // wait for the page, so the logo never leaves an empty one behind
+    done=true;
+    if(!art.animate)return end();
+    var a=art.getBoundingClientRect(),b=to?to.getBoundingClientRect():{width:0};
+    if(b.width)art.animate([{transform:'none'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+')'}],{duration:560,easing:'cubic-bezier(.6,0,.15,1)',fill:'forwards'});
+    else art.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
+    box.firstElementChild.animate([{opacity:1},{opacity:0}],{duration:440,delay:60,easing:'ease-out',fill:'both'});
+    setTimeout(end,580);
+  }
+  box.addEventListener('animationend',function(e){if(e.animationName==='intro-up')setTimeout(land,120)});
+  setTimeout(end,4500);
+})()
+</script>
+<div id="app"></div><div id="say" role="status" aria-live="polite"></div><script type="module" src="/src/main.ts"></script>
 <noscript>Survive the Crash needs JavaScript to run. It’s a free history game: run an investment firm through 19 real market crashes. Signing in with Google is optional and only saves your stars. <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></noscript></body></html>

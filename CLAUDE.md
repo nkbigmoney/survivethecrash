@@ -15,7 +15,19 @@ A browser game: run an investment firm through 19 real market crashes, 1873 to 2
 - `scripts/data.mjs` builds `public/data/*.json`, `src/facts.json` and `src/line.json` from `.cache/` (not committed; sources in the README)
 - `src/account.ts` and `api/` are Google sign-in, saving stars and "Report a problem". `src/merge.js` is the shape of saved stars, used by both sides. The session cookie is `sc_session`. An unfinished game stays in the browser and isn't sent
 - Vercel needs `GOOGLE_CLIENT_ID` and a private Blob store. The sign-in button hides itself without them. `api/_owner.js` holds a one-way fingerprint of the maintainer's Google account, who gets a Reports tab
-- `npm test` (24 tests, including famous days), `npm run bots` (balance check; run it after changing any rule)
+- `npm test` (29 tests, including famous days), `npm run bots` (balance check; run it after changing any rule)
+
+- `src/daily.ts` deals one mystery crash a day by the visitor's own date, the same for everyone. Changing `POOL` or `deal` changes every day's crash
+- `src/badges.ts`: badges with `from` are worked out from results. Those with `run` are saved in `badges` when a run ends. A test proves each can be earned
+
+## Opening animation
+The logo's line falls, climbs back, and glides into the header. It plays on the first page of a visit only, never with reduced motion, and never blocks a click. It lives in `index.html` so it starts before the rest loads.
+
+## Smoothness
+The owner asked for smoother play, so protect this.
+- `glide()` in `game.ts` moves the chart between days on every frame. The rules still step one whole day at a time
+- `chart.ts` keeps the canvas size and colors in `kitOf()`. Don't read styles or sizes while drawing
+- `paint()` only writes text that changed. Bars move with `transform`, not `width`
 
 ## Rules to keep
 - Prices are real and are never edited or invented. If records are monthly, the crash runs monthly
