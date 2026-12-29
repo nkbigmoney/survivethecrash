@@ -34,7 +34,8 @@ type Google = { accounts: { id: { initialize(o: object): void; renderButton(e: H
 let loading: Promise<void> | null = null;
 const loadGoogle = () => loading ??= new Promise<void>((ok, no) => { const s = h('script', { src: 'https://accounts.google.com/gsi/client' }); s.onload = () => { g().initialize({ client_id: google, callback: onGoogle }); ok(); }; s.onerror = () => { loading = null; s.remove(); no(new Error('google')); }; document.head.append(s); });
 async function signOut() {
-  if (!await sync() && dirty && user && !confirm('Your latest stars couldn’t be saved to your account. Sign out anyway and remove them from this browser?')) return;
+  const ok = await sync(); if (!user) return paint(); // the session had already ended, so nothing was saved: keep the stars here
+  if (!ok && dirty && !confirm('Your latest stars couldn’t be saved to your account. Sign out anyway and remove them from this browser?')) return;
   try { await api('session', 'DELETE'); } catch { say('Couldn’t sign out. Check your connection and try again.', true); return paint(); }
   user = null; own(''); reset(); say('Signed out. Your stars are in your account.'); paint(); onChange();
 }

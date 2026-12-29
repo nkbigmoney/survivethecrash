@@ -1,5 +1,5 @@
 // Badges, the daily crash and drawing the chart's scale.
-import { readFileSync } from 'node:fs'; import { expect, test } from 'vitest';
+import { readFileSync } from 'node:fs'; import { expect, test, vi } from 'vitest';
 import { BADGES, earned, fromRun } from '../src/badges.ts'; import { crashOf, POOL, today } from '../src/daily.ts'; import { CRASHES } from '../src/crashes.ts'; import { ask } from '../src/asks.ts'; import * as G from '../src/engine.ts'; import { blank, cleanSave, mergeSaves, type Best } from '../src/merge.js';
 const best = (stars: number): Best => ({ stars, got: [stars > 0, stars > 1, stars > 2], made: 0, mkt: 0, plays: 1 }), by = (id: string) => CRASHES.find(c => c.id === id)!, data = (id: string): G.Data => JSON.parse(readFileSync(`public/data/${id}.json`, 'utf8'));
 const ids = (k: Parameters<typeof earned>[0]) => earned(k).map(b => b.id);
@@ -33,4 +33,12 @@ test('the daily crash is the same for everyone, uses every crash, and never repe
   expect(today(new Date(2026, 11, 29, 23, 59))).toBe(today(new Date(2026, 11, 29, 0, 1))); expect(today(new Date(2026, 11, 30))).toBe(today(new Date(2026, 11, 29)) + 1);
   const from = 20800, n = POOL.length; for (let i = 0; i < 2000; i++) { expect(crashOf(from + i)).toBe(crashOf(from + i)); expect(crashOf(from + i)).not.toBe(crashOf(from + i + 1)); }
   const start = Math.ceil(from / n) * n; for (let r = 0; r < 20; r++) expect(new Set(Array.from({ length: n }, (_, i) => crashOf(start + r * n + i))).size).toBe(n);
+});
+test('every event has its own day inside the crash, and every decision exists', () => {
+  for (const c of CRASHES) { const d = data(c.id); expect(d.ev.length).toBe(c.events.length); expect(new Set(d.ev).size).toBe(d.ev.length); d.ev.forEach((i, k) => { expect(i).toBeGreaterThan(0); expect(i).toBeLessThan(d.t.length); const kind = c.events[k][3]; if (kind) { expect(ask(kind, k).opts.length).toBeGreaterThan(1); expect(i).toBeLessThan(d.t.length - 1); } }); }
+});
+test('only a whole saved game can be picked up again', async () => {
+  const load = async (game: unknown) => { const all = JSON.stringify({ best: {}, game }); vi.stubGlobal('localStorage', { getItem: () => all, setItem: () => {} }); vi.resetModules(); const g = (await import('../src/store.ts')).save.game; vi.unstubAllGlobals(); return g; };
+  const c = by('2008'), d = data('2008'), s = G.begin(c, d); for (let i = 0; i < 9; i++) G.step(c, d, s);
+  expect((await load(s))?.i).toBe(9); expect(await load({ id: '2008', i: 5 })).toBeNull(); expect(await load({ ...s, id: '1800' })).toBeNull(); expect(await load({ ...s, units: [1] })).toBeNull(); expect(await load({ ...s, over: 'end' })).toBeNull();
 });

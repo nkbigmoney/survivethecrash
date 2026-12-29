@@ -177,7 +177,7 @@ npm run bots
 npm run build
 ```
 
-The 29 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
+The 31 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
 
 ## License and credits
 
