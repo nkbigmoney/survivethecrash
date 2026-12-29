@@ -71,7 +71,7 @@ npm run build
 
 ## Sign-in
 
-The site needs `GOOGLE_CLIENT_ID` (a Google web client whose authorized origin is the site) and a private Vercel Blob store. Without them the Sign in button stays hidden and stars stay in the browser. The privacy page is `public/privacy.html`.
+The site needs `GOOGLE_CLIENT_ID` (a Google web client whose authorized origin is the site) and a private Vercel Blob store. Without them the Sign in button stays hidden and stars stay in the browser. The privacy and terms pages are `public/privacy.html` and `public/terms.html`.
 
 ## Rebuilding the data
 
