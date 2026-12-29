@@ -1,0 +1,24 @@
+// The choices that come with events. They never change prices, because the prices are history. They change your clients and your office.
+export interface Do { say: string; mood?: number; office?: number; aum?: number; promise?: true; then: string }
+export interface Ask { q: string; opts: Do[] }
+/** office is in months of costs, aum is a share of client money, mood is points of trust that fade over time. */
+export const ASKS: Record<string, Ask[]> = {
+  hold: [
+    { q: 'Clients are calling. What do you tell them?', opts: [{ say: 'The truth: nobody knows', mood: 5, then: 'Some wanted a better answer. Most remember that you didn’t pretend.' }, { say: '“The worst is behind us”', mood: 12, promise: true, then: 'They feel better. If things get worse soon, they’ll remember who said it.' }, { say: 'Let it ring', mood: -7, then: 'They noticed.' }] },
+    { q: 'A nervous client asks you to sell everything for them today.', opts: [{ say: 'Go over their plan together', mood: 6, office: -.3, then: 'It took all afternoon. They decided to stay.' }, { say: 'Do what they ask', aum: -.05, mood: 1, then: 'They took their money and left on good terms.' }, { say: 'Refuse', mood: -8, then: 'It’s their money. Word gets around.' }] },
+    { q: 'Your youngest employee wants to know if they should look for another job.', opts: [{ say: 'Show them the office books', mood: 3, then: 'Now they know where things stand. They tell the others.' }, { say: 'Pay everyone a bonus to stay', office: -1, mood: 6, then: 'Spirits are up, and clients can hear it on the phone.' }, { say: 'Tell them to get back to work', mood: -3, then: 'The office is quiet for the rest of the day.' }] } ],
+  run: [
+    { q: 'A crowd of clients is in the lobby asking for their money.', opts: [{ say: 'Open the doors and pay them', aum: -.08, mood: 9, then: 'You paid everyone who asked. The line got shorter once people saw that.' }, { say: 'Talk to each one yourself', office: -.5, mood: 5, then: 'You were there until midnight. Most of them went home.' }, { say: 'Lock the doors', mood: -16, then: 'By morning, everyone in town had heard.' }] },
+    { q: 'Your biggest client wants half of their money back by Friday.', opts: [{ say: 'Send it early', aum: -.06, mood: 7, then: 'They’re impressed. They leave the other half with you.' }, { say: 'Ask for more time', mood: -5, then: 'They wait. They also tell their friends.' }, { say: 'Promise it’ll be worth more by then', mood: 6, promise: true, then: 'They agree to wait. You’d better be right.' }] } ],
+  letter: [
+    { q: 'It’s time to write to your clients. What goes in the letter?', opts: [{ say: 'What you own, what you lost and why', mood: 8, office: -.2, then: 'It’s a hard letter to read, and people respect it.' }, { say: 'Only the good news', mood: 10, promise: true, then: 'People like it. For now.' }, { say: 'Skip the letter', mood: -6, then: 'People fill in the blanks themselves.' }] },
+    { q: 'A newspaper wants to interview you about the panic.', opts: [{ say: 'Explain it calmly', mood: 7, then: 'You come across as steady. A few readers call to ask about opening accounts.' }, { say: 'Predict a big rebound', mood: 10, promise: true, then: 'It makes the front page, with your name on it.' }, { say: 'No comment', mood: -1, then: 'They print that you had no comment.' }] } ],
+  tip: [
+    { q: 'A friend offers to bring you rich new clients. They expect big gains.', opts: [{ say: 'Take them all', aum: .12, mood: -5, then: 'More money to manage, and more people who’ll panic first.' }, { say: 'Only take the patient ones', aum: .04, mood: 2, then: 'A smaller group, but they’ll stick around.' }, { say: 'Say no', then: 'You keep the firm the size it is.' }] },
+    { q: 'A rival firm is advertising much bigger gains than yours.', opts: [{ say: 'Run your own ad', office: -.8, aum: .07, then: 'It brings in some new money.' }, { say: 'Explain the risks they’re taking', mood: 5, then: 'Your clients get it. Most of them, anyway.' }, { say: 'Promise you’ll match it', mood: 9, promise: true, then: 'Clients are thrilled. Now you have to do it.' }] } ],
+  margin: [
+    { q: 'Your broker offers you a cheaper loan if you borrow more.', opts: [{ say: 'Turn it down', mood: 3, then: 'Your clients like hearing that you said no.' }, { say: 'Use the call to get better terms', office: .5, then: 'They cut your fees a little to keep you happy.' }] } ],
+  proof: [
+    { q: 'After a fraud like this, clients want proof that their money is really there.', opts: [{ say: 'Pay for an outside audit', office: -1, mood: 14, then: 'Every dollar is where you said it was.' }, { say: 'Send everyone their statements', mood: 5, then: 'It helps, though people have seen fake statements this week.' }, { say: 'Act insulted', mood: -14, then: 'That’s what the last one did.' }] } ],
+};
+export const ask = (kind: string, n: number) => ASKS[kind][n % ASKS[kind].length];

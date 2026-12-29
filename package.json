@@ -1,0 +1,28 @@
+{
+  "name": "survivethecrash",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "data": "node --no-warnings scripts/data.mjs",
+    "bots": "node --no-warnings scripts/bots.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/bowlby-one": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/limelight": "^6.0.0",
+    "@fontsource/old-standard-tt": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
+}
