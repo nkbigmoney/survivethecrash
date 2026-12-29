@@ -15,7 +15,7 @@ A browser game: run an investment firm through 19 real market crashes, 1873 to 2
 - `scripts/data.mjs` builds `public/data/*.json`, `src/facts.json` and `src/line.json` from `.cache/` (not committed; sources in the README)
 - `src/account.ts` and `api/` are Google sign-in, saving stars and "Report a problem". `src/merge.js` is the shape of saved stars, used by both sides. The session cookie is `sc_session`. An unfinished game stays in the browser and isn't sent
 - Vercel needs `GOOGLE_CLIENT_ID` and a private Blob store. The sign-in button hides itself without them. `api/_owner.js` holds a one-way fingerprint of the maintainer's Google account, who gets a Reports tab
-- `npm test` (23 tests, including famous days), `npm run bots` (balance check; run it after changing any rule)
+- `npm test` (24 tests, including famous days), `npm run bots` (balance check; run it after changing any rule)
 
 ## Rules to keep
 - Prices are real and are never edited or invented. If records are monthly, the crash runs monthly

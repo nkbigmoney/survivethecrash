@@ -52,6 +52,8 @@ export function step(c: Crash, d: Data, s: State) {
   if (s.trust < 6) s.over = 'clients'; else if (equity(s) < c.aum * .12) s.over = 'broke'; else if (s.office < -4 * pay(c) * 2) s.over = 'office'; else if (i >= d.t.length - 1) s.over = 'end';
 }
 /** Stars: still open, better than never touching the starting mix, and never down more than half as much as the market. */
-export const stars = (c: Crash, d: Data, s: State) => s.over !== 'end' ? [false, false, false] : [true, s.unit - 1 > whatIf(c, d, 'nothing') + .015, s.worst < s.mktWorst / 2];
+/** How far ahead of doing nothing you must finish for the second star, so luck alone doesn't earn it. */
+export const LEAD = .015;
+export const stars = (c: Crash, d: Data, s: State) => s.over !== 'end' ? [false, false, false] : [true, s.unit - 1 > whatIf(c, d, 'nothing') + LEAD, s.worst < s.mktWorst / 2];
 /** What one plan would have done, for the ending: hold the starting mix, hold cash, or hold stocks. */
 export function whatIf(c: Crash, d: Data, plan: 'nothing' | 'cash' | 'stocks') { const s = begin(c, d), v = plan === 'nothing' ? s.own : {} as Record<string, number>; let cash = plan === 'nothing' ? s.cash : plan === 'cash' ? c.aum : 0, m = plan === 'stocks' ? c.aum : 0; for (let i = 1; i < d.t.length; i++) { for (const a in v) v[a] *= 1 + d.r[a][i] / 1e5; cash *= 1 + d.r.rf[i] / 1e5; m *= 1 + d.r.mkt[i] / 1e5; } return (Object.values(v).reduce((a, b) => a + b, 0) + cash + m) / c.aum - 1; }

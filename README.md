@@ -25,7 +25,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 - **React to real events** on the days they happened. Many come with a decision, like whether to pay a line of worried clients or lock the doors.
 - **Keep your clients.** They leave if you lose too much, fall far behind the market, break a promise or sit in cash for months.
 - **Run the office.** Fees pay for rent and staff. When client money shrinks, so do the fees.
-- **Three stars:** stay open, beat doing nothing, and never be down more than half as much as the market.
+- **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market.
 - **Mystery crash:** real prices with no dates or headlines. Survive it, then guess the year.
 - **Sign in with Google** if you want your stars on every device. You never have to.
 - **Every ending** compares you with three simple plans and explains what really happened.
