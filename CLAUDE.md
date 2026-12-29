@@ -3,7 +3,7 @@
 A browser game: run an investment firm through 19 real market crashes, 1873 to 2025. Live: https://survivethecrash.vercel.app (every push to `main` deploys)
 
 ## Goals
-- Every major American market crash, with real dated events, things to manage and an interface that changes with the era
+- Every major market crash since 1873, with real dated events, things to manage and an interface that changes with the era
 - Work straight on `main`. No added cost
 - Plain English, no em dashes in the text. Don't call it the first or only game of its kind
 
