@@ -71,6 +71,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 - **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market. They light up while you play, and a dashed line on the chart shows where doing nothing would have left you.
 - **Daily crash:** one crash a day with no dates or headlines, the same for everyone. Survive it, then guess which one it was.
 - **14 badges**, such as Steady hands for making it through without a single trade.
+- **A replay of your run** plays the whole crash back in a few seconds and marks your best and worst moves, with what each one made or cost you.
 - **Every ending** compares you with three simple plans and explains what really happened.
 - **Sign in with Google** (optional) and your stars and badges follow you to every device.
 
@@ -166,6 +167,7 @@ src/
   daily.ts              which crash comes up each day
   size.ts               choosing how big your firm is
   badges.ts             the badges and how to earn them
+  replay.ts             scores your moves for the replay
   store.ts, merge.js    saved progress, and combining two devices
   account.ts            Google sign-in and syncing
   report.ts, inbox.ts   "Report a problem" and the owner's list
@@ -186,7 +188,7 @@ npm run bots
 npm run build
 ```
 
-The 37 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, firm sizes, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
+The 42 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, firm sizes, the replay, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
 
 ## License and credits
 

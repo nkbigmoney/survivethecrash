@@ -16,7 +16,8 @@ A browser game: run an investment firm through 30 real market crashes, 1873 to 2
 - `src/account.ts` and `api/` are Google sign-in, saving stars and "Report a problem". `src/merge.js` is the shape of saved stars, used by both sides. The session cookie is `sc_session`. An unfinished game stays in the browser and isn't sent
 - Vercel needs `GOOGLE_CLIENT_ID` and a private Blob store. The sign-in button hides itself without them. `api/_owner.js` holds a one-way fingerprint of the maintainer's Google account, who gets a Reports tab
 - Difficulty is the size of the firm: `SIZES` in `engine.ts`, `sized()` applies it, `src/size.ts` is the picker. Medium is the original game. The daily crash is always medium, so it's the same for everyone. Results keep the most stars per size in `by`; ones from before sizes count as medium
-- `npm test` (37 tests, including famous days), `npm run bots` (balance check; run it after changing any rule, with `-- 0`, `-- 1` and `-- 2` for each size)
+- `src/replay.ts` scores each move for the ending: against leaving the money in cash, from the day it was made until it was undone. `s.moves` records them. A test proves the scores add up to the gap between you and doing nothing, so keep that true after changing `trade()` or `step()`
+- `npm test` (42 tests, including famous days), `npm run bots` (balance check; run it after changing any rule, with `-- 0`, `-- 1` and `-- 2` for each size)
 
 - `src/daily.ts` deals one mystery crash a day by the visitor's own date, the same for everyone. Changing `POOL` or `deal` changes every day's crash
 - `src/badges.ts`: badges with `from` are worked out from results. Those with `run` are saved in `badges` when a run ends. A test proves each can be earned
