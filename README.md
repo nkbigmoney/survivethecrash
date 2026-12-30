@@ -5,7 +5,7 @@
 <h1 align="center">Survive the Crash</h1>
 
 <p align="center">
-  <strong>Run an investment firm through 19 real market crashes.</strong><br>
+  <strong>Run an investment firm through 30 real market crashes.</strong><br>
   From the railroad panic of 1873 to the tariff crash of 2025. The prices are real, the events are real, and the money belongs to your clients.
 </p>
 
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://survivethecrash.vercel.app"><img src="docs/ad.gif" alt="Survive the Crash: 19 crashes, real prices" width="640"></a><br>
+  <a href="https://survivethecrash.vercel.app"><img src="docs/ad.gif" alt="Survive the Crash: 30 crashes, real prices" width="640"></a><br>
   <sub><a href="docs/ad.mp4">Watch in HD (MP4)</a></sub>
 </p>
 
@@ -47,7 +47,13 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 | --- | --- |
 | ![The railroad panic, engraved like a banknote](brand/shots/1873.png) | <img src="brand/shots/phone.png" alt="A daily crash on a phone, with no dates" width="230"> |
 
+![The guide, pointing at the three stars and waiting for you to press Next](brand/shots/guide.png)
+
 ## Features
+
+**Learn it in a minute**
+- **A one-time guide** walks you around the front page, then the desk. It lights up one thing at a time and waits while you try it.
+- **It's a practice run**, so nothing you press counts. Press **?** at the desk to see it again.
 
 **Run the firm**
 - **Pick a crash** on a chart of the American market since 1871.
@@ -56,12 +62,12 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 - **Run the office.** Fees pay for rent and staff. When client money shrinks, so do the fees.
 
 **Live through it**
-- **183 real events** on the days they happened. Many come with a decision, like whether to pay a line of worried clients or lock the doors.
+- **295 real events** on the days they happened. Many come with a decision, like whether to pay a line of worried clients or lock the doors.
 - **The rules of the time.** Gold is off limits from 1933 to the end of 1974, you can borrow far more in 1929 than in 1962, and trades cost more in the past.
 - **Five eras, five looks**, from an engraved banknote to a 1980s terminal.
 
 **Play for something**
-- **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market.
+- **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market. They light up while you play, and a dashed line on the chart shows where doing nothing would have left you.
 - **Daily crash:** one crash a day with no dates or headlines, the same for everyone. Survive it, then guess which one it was.
 - **12 badges**, such as Steady hands for making it through without a single trade.
 - **Every ending** compares you with three simple plans and explains what really happened.
@@ -80,7 +86,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 **What's real and what isn't:**
 - Market, industry and cash returns are the published numbers.
 - Bond returns are worked out from interest rates. Before 1962 only monthly rates exist, so they're smoothed between months.
-- The 1873, 1893, 1907 and 1920 crashes move a month at a time and have one stock choice, because that's what the records allow.
+- The seven crashes before 1929 move a month at a time and have one stock choice, because that's what the records allow.
 - Industry names are simplified. "Office machines" in 1929 and "Technology" in 2000 are the same category in the data.
 - Clients, the office and their reactions are made up. Nothing you do changes prices.
 
@@ -148,13 +154,14 @@ Import this repository at [vercel.com/new](https://vercel.com/new) and press **D
 ```
 index.html              the page and its opening animation
 src/
-  crashes.ts            all 19 crashes: events, industries, the rules of the time
+  crashes.ts            all 30 crashes: events, industries, the rules of the time
   asks.ts               the decisions, and what each answer does
   engine.ts             every rule of the game, with no screens
   game.ts               the desk you play at
   chart.ts              the big chart
   end.ts                the ending
   home.ts               the front page
+  tour.ts, guide.ts     the guide, and what it says
   daily.ts              which crash comes up each day
   badges.ts             the badges and how to earn them
   store.ts, merge.js    saved progress, and combining two devices
@@ -177,7 +184,7 @@ npm run bots
 npm run build
 ```
 
-The 31 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
+The 32 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
 
 ## License and credits
 

@@ -55,5 +55,7 @@ export function step(c: Crash, d: Data, s: State) {
 export const LEAD = .015;
 /** Stars: still open, better than never touching the starting mix, and never down more than half as much as the market. */
 export const stars = (c: Crash, d: Data, s: State) => s.over !== 'end' ? [false, false, false] : [true, s.unit - 1 > whatIf(c, d, 'nothing') + LEAD, s.worst < s.mktWorst / 2];
+/** Doing nothing, day by day: what the starting mix alone would be worth, starting at 1. */
+export function passive(c: Crash, d: Data) { const s = begin(c, d), v = s.own, out = [1]; let cash = s.cash; for (let i = 1; i < d.t.length; i++) { let sum = 0; for (const a in v) sum += v[a] *= 1 + d.r[a][i] / 1e5; cash *= 1 + d.r.rf[i] / 1e5; out.push((sum + cash) / c.aum); } return out; }
 /** What one plan would have done, for the ending: hold the starting mix, hold cash, or hold stocks. */
 export function whatIf(c: Crash, d: Data, plan: 'nothing' | 'cash' | 'stocks') { const s = begin(c, d), v = plan === 'nothing' ? s.own : {} as Record<string, number>; let cash = plan === 'nothing' ? s.cash : plan === 'cash' ? c.aum : 0, m = plan === 'stocks' ? c.aum : 0; for (let i = 1; i < d.t.length; i++) { for (const a in v) v[a] *= 1 + d.r[a][i] / 1e5; cash *= 1 + d.r.rf[i] / 1e5; m *= 1 + d.r.mkt[i] / 1e5; } return (Object.values(v).reduce((a, b) => a + b, 0) + cash + m) / c.aum - 1; }

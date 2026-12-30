@@ -1,6 +1,6 @@
 # Survive the Crash
 
-A browser game: run an investment firm through 19 real market crashes, 1873 to 2025. Live: https://survivethecrash.vercel.app (every push to `main` deploys)
+A browser game: run an investment firm through 30 real market crashes, 1873 to 2025. Live: https://survivethecrash.vercel.app (every push to `main` deploys)
 
 ## Goals
 - Every major market crash since 1873, with real dated events, things to manage and an interface that changes with the era
@@ -11,16 +11,22 @@ A browser game: run an investment firm through 19 real market crashes, 1873 to 2
 - `src/crashes.ts`: every crash, its real dated events, industries, rules of the time. `src/asks.ts`: the decisions. They change clients and the office, never prices
 - `src/engine.ts`: all the rules, no screens. `s.unit` is performance; client money moving in or out never changes it
 - `src/game.ts` the desk, `src/chart.ts` the chart, `src/end.ts` the ending, `src/home.ts` the front page, `src/store.ts` progress (localStorage `survivethecrash`)
-- `src/style.css`: one theme per era: `note` (1873 to 1920), `tape` (1929 to 1940), `board` (1962 to 1975), `term` (1980 to 2003), `web` (2007 on)
+- `src/style.css`: one theme per era: `note` (1873 to 1920), `tape` (1929 to 1946), `board` (1957 to 1973), `term` (1980 to 2000), `web` (2008 on). Small cards on the front page wear them too
 - `scripts/data.mjs` builds `public/data/*.json`, `src/facts.json` and `src/line.json` from `.cache/` (not committed; sources in the README)
 - `src/account.ts` and `api/` are Google sign-in, saving stars and "Report a problem". `src/merge.js` is the shape of saved stars, used by both sides. The session cookie is `sc_session`. An unfinished game stays in the browser and isn't sent
 - Vercel needs `GOOGLE_CLIENT_ID` and a private Blob store. The sign-in button hides itself without them. `api/_owner.js` holds a one-way fingerprint of the maintainer's Google account, who gets a Reports tab
-- `npm test` (31 tests, including famous days), `npm run bots` (balance check; run it after changing any rule)
+- `npm test` (32 tests, including famous days), `npm run bots` (balance check; run it after changing any rule)
 
 - `src/daily.ts` deals one mystery crash a day by the visitor's own date, the same for everyone. Changing `POOL` or `deal` changes every day's crash
 - `src/badges.ts`: badges with `from` are worked out from results. Those with `run` are saved in `badges` when a run ends. A test proves each can be earned
 
 - Reloading picks the saved game back up. `s.seen` is the last event the player finished with, so an unanswered decision comes back. `record()` in `end.ts` saves the result the moment a run ends
+
+## The guide
+`src/tour.ts` lights up one part of the page at a time; `src/guide.ts` is what it says. It runs once: `greeted` for the front page and `toured` for the desk, both kept in this browser. At the desk it runs on a practice copy (`practice` in `game.ts`), then puts the real game back. A step with `wait` lets people use the lit part and says `then` once they have. If you add a control to the desk, add a step.
+
+## Adding a crash
+Add it to `CRASHES` in date order, run `npm run data`, then `npm test` and `npm run bots`. Every event needs its own trading day, not the first or last. Update the counts in `README.md`, `index.html`, `brand/brand.html` and the tests, then redraw the pictures. It also changes which daily crash comes up.
 
 ## Opening animation
 The logo's line falls, climbs back, and glides into the header. It plays on the first page of a visit only, never with reduced motion, and never blocks a click. It lives in `index.html` so it starts before the rest loads.

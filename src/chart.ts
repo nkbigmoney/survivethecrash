@@ -1,5 +1,5 @@
 // The big chart: your firm against the market, both starting at 100.
-export interface Look { c: HTMLCanvasElement; you: number[]; mkt: number[]; n: number; flags?: number[]; trades?: number[]; hover?: number | null; marks?: [number, string][]; upto?: number; view?: { lo: number; hi: number }; ease?: number }
+export interface Look { c: HTMLCanvasElement; you: number[]; mkt: number[]; /** Doing nothing, drawn as dashes. */ base?: number[]; n: number; flags?: number[]; trades?: number[]; hover?: number | null; marks?: [number, string][]; upto?: number; view?: { lo: number; hi: number }; ease?: number }
 import { dateOf, type Data } from './engine.ts'; import type { Crash } from './crashes.ts';
 /** Where to write dates under the chart: every January, plus July when the crash is short. */
 export function years(c: Crash, d: Data): [number, string][] { const out: [number, string][] = []; let was = dateOf(c, d, 0); for (let i = 1; i < d.t.length; i++) { const now = dateOf(c, d, i); if (now.slice(0, 4) !== was.slice(0, 4)) out.push([i, now.slice(0, 4)]); else if (d.t.at(-1)! < 800 && was.slice(5, 7) !== now.slice(5, 7) && ['04', '07', '10'].includes(now.slice(5, 7))) out.push([i, { '04': 'April', '07': 'July', '10': 'October' }[now.slice(5, 7)]!]); was = now; } return out; }
@@ -19,7 +19,7 @@ export function draw(o: Look): boolean {
   const g = c.getContext('2d')!; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
   // `end` can fall between two days, so the line grows smoothly.
   const end = Math.max(0, Math.min(you.length - 1, o.upto ?? you.length - 1)), last = Math.floor(end), val = (a: number[], i: number) => { const b = Math.floor(i); return b + 1 < a.length ? a[b] + (a[b + 1] - a[b]) * (i - b) : a[b]; };
-  let lo = .92, hi = 1.08; for (const a of [you, mkt]) for (let i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } const pad = (hi - lo) * .08; lo -= pad; hi += pad;
+  let lo = .92, hi = 1.08; for (const a of [you, mkt]) for (let i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } if (o.base) for (let i = 0; i <= last; i++) { if (o.base[i] < lo) lo = o.base[i]; if (o.base[i] > hi) hi = o.base[i]; } const pad = (hi - lo) * .08; lo -= pad; hi += pad;
   let moving = false; if (o.view) { const w = o.view, e = w.hi ? o.ease ?? 1 : 1; w.lo += (lo - w.lo) * e; w.hi += (hi - w.hi) * e; moving = Math.abs(w.lo - lo) + Math.abs(w.hi - hi) > (hi - lo) * .002; if (moving) { lo = w.lo; hi = w.hi; } else { w.lo = lo; w.hi = hi; } }
   const L = 6, R = W - 48, T = 10, B = H - 28, x = (i: number) => L + (R - L) * i / Math.max(1, n - 1), y = (p: number) => B - (B - T) * (p - lo) / (hi - lo);
   g.font = `600 12px ${v('--body')}`; g.textBaseline = 'middle'; const st = [.02, .05, .1, .2, .25, .5, 1, 2].find(s => (hi - lo) / s <= 5) ?? 5;
@@ -27,7 +27,7 @@ export function draw(o: Look): boolean {
   for (const [i, t] of o.marks ?? []) { const w = g.measureText(t).width; if (x(i) + w / 2 > R) continue; g.fillStyle = v('--line'); g.fillRect(x(i), B, 1, 6); g.fillStyle = v('--dim'); g.fillText(t, x(i) - w / 2, H - 9); }
   for (const f of o.flags ?? []) if (f <= end) { g.fillStyle = v('--accent'); g.fillRect(x(f) - 1, B - 2, 3, 8); }
   const line = (a: number[], col: string, w: number, fill = false) => { const s = Math.max(1, Math.floor(n / (W * 1.5))); g.beginPath(); g.moveTo(x(0), y(a[0])); for (let i = s; i <= last; i += s) g.lineTo(x(i), y(a[i])); g.lineTo(x(end), y(val(a, end))); g.strokeStyle = v(col); g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); if (fill) { g.lineTo(x(end), B); g.lineTo(x(0), B); g.globalAlpha = .1; g.fillStyle = v(col); g.fill(); g.globalAlpha = 1; } };
-  line(mkt, '--mkt', 2); line(you, '--you', 3, true);
+  line(mkt, '--mkt', 2); if (o.base) { g.setLineDash([5, 5]); line(o.base, '--dim', 1.5); g.setLineDash([]); } line(you, '--you', 3, true);
   for (const t of o.trades ?? []) if (t <= end) { g.beginPath(); g.arc(x(t), y(you[t]), 3.5, 0, 7); g.fillStyle = v('--panel'); g.fill(); g.strokeStyle = v('--you'); g.lineWidth = 2; g.stroke(); }
   const h = o.hover ?? end; if (o.hover != null) { g.strokeStyle = v('--dim'); g.lineWidth = 1; g.beginPath(); g.moveTo(x(h), T); g.lineTo(x(h), B); g.stroke(); }
   for (const [a, col] of [[mkt, '--mkt'], [you, '--you']] as const) { g.beginPath(); g.arc(x(h), y(val(a, h)), 5, 0, 7); g.fillStyle = v(col); g.fill(); }

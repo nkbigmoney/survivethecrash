@@ -1,5 +1,5 @@
 // Google sign-in, so your stars follow you to other devices. Everything works without it.
-import { h } from './dom.ts'; import { cleanSave, mergeSaves } from './merge.js'; import { kept, onResult, replace, reset, save, total } from './store.ts';
+import { h } from './dom.ts'; import { cleanSave, mergeSaves } from './merge.js'; import { CRASHES } from './crashes.ts'; import { kept, onResult, replace, reset, save, total } from './store.ts';
 interface User { name: string; id: string; owner?: boolean }
 const OWNER = 'survivethecrash-owner'; let google: string | null = null, user: User | null = null, owner = '', dirty = true, edits = 0, busy: Promise<boolean> | null = null, status = '', bad = false, onChange = () => {};
 try { owner = localStorage.getItem(OWNER) ?? ''; } catch { /* storage is off */ }
@@ -58,7 +58,7 @@ export const nudge = () => google && !user ? h('p', { class: 'nudge' }, 'Your st
 function paint() {
   slots.forEach(fill); if (!box.open) { drawn = ''; return; } const now = JSON.stringify([user, status]); if (now === drawn) return; drawn = now; // redrawing would reload Google's button
   title.textContent = user ? user.name ? `Hi, ${user.name}` : 'Your account' : 'Sign in';
-  if (user) return body.replaceChildren(line(), h('p', {}, `You have ${total()} of 57 stars.`), h('div', { class: 'acts' }, h('button', { type: 'button', class: 'go', click: () => box.close() }, 'Done'), h('button', { type: 'button', class: 'quiet', click: signOut }, 'Sign out')), h('p', { class: 'fine' }, h('button', { type: 'button', class: 'rp-link', click: wipe }, 'Delete account data'), ' ', privacy()));
+  if (user) return body.replaceChildren(line(), h('p', {}, `You have ${total()} of ${CRASHES.length * 3} stars.`), h('div', { class: 'acts' }, h('button', { type: 'button', class: 'go', click: () => box.close() }, 'Done'), h('button', { type: 'button', class: 'quiet', click: signOut }, 'Sign out')), h('p', { class: 'fine' }, h('button', { type: 'button', class: 'rp-link', click: wipe }, 'Delete account data'), ' ', privacy()));
   const slot = h('div', { class: 'gbtn' }, 'Loading Google…'); loadGoogle().then(() => { slot.textContent = ''; g().renderButton(slot, { theme: 'outline', size: 'large', text: 'continue_with' }); }, () => { slot.textContent = 'Google didn’t load. Check your connection or ad blocker, then reload.'; });
   body.replaceChildren(...(status ? [line()] : []), h('p', {}, 'Keep your stars on every device. You can play every crash without signing in.'), slot, h('p', { class: 'fine' }, 'The game keeps your first name and an account number, never your email. ', privacy()));
 }
