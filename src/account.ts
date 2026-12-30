@@ -41,7 +41,7 @@ async function signOut() {
 }
 async function wipe() {
   if (!confirm('Delete everything saved to your account and sign out? Your stars stay in this browser.')) return; await busy;
-  try { await api('save', 'DELETE'); user = null; await api('session', 'DELETE'); } catch { if (user) { say('Couldn’t delete it. Try again.', true); return paint(); } } own(''); say('Your account data is deleted.'); paint();
+  try { await api('save', 'DELETE'); user = null; await api('session', 'DELETE'); } catch (e) { if (user) { const out = (e as { status?: number }).status === 401; if (out) user = null; say(out ? 'You’ve been signed out, so nothing was deleted. Sign in again first.' : 'Couldn’t delete it. Try again.', true); return paint(); } } own(''); say('Your account data is deleted.'); paint();
 }
 const title = h('h2', { id: 'account-h' }), body = h('div'), box = h('dialog', { class: 'acct', 'aria-labelledby': 'account-h' }, h('button', { type: 'button', class: 'x', 'aria-label': 'Close', click: () => box.close() }, h('span', { 'aria-hidden': 'true' }, '×')), title, body);
 box.addEventListener('click', e => { if (e.target === box) box.close(); }); box.addEventListener('keydown', e => e.stopPropagation()); document.body.append(box);
