@@ -10,6 +10,7 @@ test('badges from results', () => {
   expect(ids(blank())).toEqual([]); expect(ids({ ...blank(), best: { 1929: best(0) } })).toEqual([]);
   expect(ids({ ...blank(), best: { 1929: best(3) }, blind: 1 })).toEqual(['open', 'full', 'great', 'sleuth']);
   const all = { ...blank(), best: Object.fromEntries(CRASHES.map(c => [c.id, best(1)])) }; expect(ids(all)).toEqual(['open', 'great', 'eras', 'ten', 'all']);
+  expect(ids({ ...blank(), best: { 1987: { ...best(3), by: [0, 0, 3] } } })).toEqual(['open', 'full', 'giant', 'heavy']);
   expect(new Set(BADGES.map(b => b.id)).size).toBe(BADGES.length); for (const b of BADGES) expect(!!b.from).toBe(!b.run);
 });
 test('every badge that depends on a run can really be earned', () => {

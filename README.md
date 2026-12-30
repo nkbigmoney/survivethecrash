@@ -56,6 +56,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 - **It's a practice run**, so nothing you press counts. Press **?** at the desk to see it again.
 
 **Run the firm**
+- **Choose your size, choose your difficulty.** A small firm has patient clients and savings to fall back on. A giant one has clients who leave fast, little saved, and orders so big they push prices against you. Prices and stars work the same for all three.
 - **Pick a crash** on a chart of the American market since 1871.
 - **Manage the money.** Split it between industries, government bonds, gold and cash, and decide whether to borrow. The clock keeps running while you do.
 - **Keep your clients.** They leave if you lose too much, fall far behind the market, break a promise or sit in cash for months.
@@ -69,7 +70,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 **Play for something**
 - **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market. They light up while you play, and a dashed line on the chart shows where doing nothing would have left you.
 - **Daily crash:** one crash a day with no dates or headlines, the same for everyone. Survive it, then guess which one it was.
-- **12 badges**, such as Steady hands for making it through without a single trade.
+- **14 badges**, such as Steady hands for making it through without a single trade.
 - **Every ending** compares you with three simple plans and explains what really happened.
 - **Sign in with Google** (optional) and your stars and badges follow you to every device.
 
@@ -163,6 +164,7 @@ src/
   home.ts               the front page
   tour.ts, guide.ts     the guide, and what it says
   daily.ts              which crash comes up each day
+  size.ts               choosing how big your firm is
   badges.ts             the badges and how to earn them
   store.ts, merge.js    saved progress, and combining two devices
   account.ts            Google sign-in and syncing
@@ -184,7 +186,7 @@ npm run bots
 npm run build
 ```
 
-The 32 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
+The 37 unit tests cover famous days in the data, event dates, trading and borrowing, margin calls, firm sizes, stars, every badge, the daily crash, merging progress across devices, problem reports, and sign-in with Google and storage faked.
 
 ## License and credits
 

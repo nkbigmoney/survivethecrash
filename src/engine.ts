@@ -1,8 +1,21 @@
 // The rules. No screens in here, so tests and scripts can play whole games.
 import type { Crash } from './crashes.ts'; import type { Do } from './asks.ts';
 export interface Data { d0: string; t: number[]; ev: number[]; r: Record<string, number[]> }
-export interface State { id: string; i: number; own: Record<string, number>; cash: number; loan: number; unit: number; peak: number; worst: number; mkt: number; mktPeak: number; mktWorst: number; trust: number; mood: number; idle: number; staff: number; office: number; called: number; promise: number | null; promised: number; paid: number; start: number; seen: number; units: number[]; mkts: number[]; trades: number[]; over: '' | 'end' | 'clients' | 'broke' | 'office'; blind: boolean; daily?: number; notes: Note[] }
+export interface State { id: string; size?: number; i: number; own: Record<string, number>; cash: number; loan: number; unit: number; peak: number; worst: number; mkt: number; mktPeak: number; mktWorst: number; trust: number; mood: number; idle: number; staff: number; office: number; called: number; promise: number | null; promised: number; paid: number; start: number; seen: number; units: number[]; mkts: number[]; trades: number[]; over: '' | 'end' | 'clients' | 'broke' | 'office'; blind: boolean; daily?: number; notes: Note[] }
 export interface Note { i: number; kind: 'margin' | 'out' | 'in' | 'staff' | 'promise'; n: number }
+/** How hard the game is: the size of the firm you run. The prices and the three stars are the same for everyone. */
+export interface Size { name: string; level: string; k: number; staff: number; pay: number; saved: number; trust: number; start: number; touchy: number; push: number }
+// k: client money next to a medium firm. staff: people (or teams) to start with. pay: what one costs a month, as a share of client money. saved: months of pay in the bank.
+// trust: where clients start. start: where they settle when nothing is wrong. touchy: how hard they take losses. push: how far your own orders move the price.
+export const SIZES: Size[] = [
+  { name: 'Small', level: 'Easy', k: .25, staff: 2, pay: .00026, saved: 30, trust: 78, start: 78, touchy: .7, push: 0 },
+  { name: 'Medium', level: 'Normal', k: 1, staff: 3, pay: .0002, saved: 20, trust: 70, start: 72, touchy: 1, push: 0 },
+  { name: 'Giant', level: 'Hard', k: 20, staff: 3, pay: .0002, saved: 8, trust: 64, start: 60, touchy: 2, push: .006 },
+];
+/** A crash as a firm of one size meets it. */
+export type Firm = Crash & { size?: number };
+export const sized = (c: Crash, size: number): Firm => ({ ...c, aum: c.aum * SIZES[size].k, fee: c.fee + SIZES[size].push, size });
+const of = (x: { size?: number }) => SIZES[x.size ?? 1] ?? SIZES[1];
 export const assets = (c: Crash) => c.monthly ? ['mkt', 'bond', 'gold'] : [...(c.tokyo ? ['tokyo'] : []), ...c.sectors, 'bond', 'gold'];
 export const isStock = (a: string) => a !== 'bond' && a !== 'gold';
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -12,12 +25,12 @@ export const dateOf = (c: Crash, d: Data, i: number) => new Date(Date.parse(d.d0
 export const equity = (s: State) => Object.values(s.own).reduce((a, b) => a + b, 0) + s.cash - s.loan;
 export const invested = (s: State) => Object.values(s.own).reduce((a, b) => a + b, 0);
 /** What one employee, or the rent, costs for a month. */
-export const pay = (c: Crash) => c.aum * .0002; export const costs = (c: Crash, s: State) => pay(c) * (s.staff + 1); export const income = (s: State) => equity(s) * .01 / 12;
+export const pay = (c: Firm) => c.aum * of(c).pay; export const costs = (c: Firm, s: State) => pay(c) * (s.staff + 1); export const income = (s: State) => equity(s) * .01 / 12;
 export const maxLoan = (c: Crash, s: State) => Math.max(0, equity(s) * (c.borrow - 1));
-export function begin(c: Crash, d: Data, blind = false): State {
+export function begin(c: Firm, d: Data, blind = false): State {
   const own: Record<string, number> = {}; for (const a of assets(c)) own[a] = 0;
   const st = assets(c).filter(isStock), tok = c.tokyo ? .35 : 0; for (const a of st) own[a] = a === 'tokyo' ? c.aum * tok : c.aum * (.7 - tok) / (st.length - (tok ? 1 : 0)); own.bond = c.aum * .2;
-  return { id: c.id, i: 0, own, cash: c.aum * .1, loan: 0, unit: 1, peak: 1, worst: 0, mkt: 1, mktPeak: 1, mktWorst: 0, trust: 70, mood: 0, idle: 0, staff: 3, office: pay(c) * 20, called: -99, promise: null, promised: 0, paid: 0, start: c.aum, seen: -1, units: [1], mkts: [1], trades: [], over: '', blind, notes: [] };
+  const z = of(c); return { id: c.id, size: c.size ?? 1, i: 0, own, cash: c.aum * .1, loan: 0, unit: 1, peak: 1, worst: 0, mkt: 1, mktPeak: 1, mktWorst: 0, trust: z.trust, mood: 0, idle: 0, staff: z.staff, office: pay(c) * z.saved, called: -99, promise: null, promised: 0, paid: 0, start: c.aum, seen: -1, units: [1], mkts: [1], trades: [], over: '', blind, notes: [] };
 }
 /** Buys or sells until you hold `dollars` of one thing. Buying is limited to your cash. */
 export function trade(c: Crash, d: Data, s: State, a: string, dollars: number) {
@@ -27,17 +40,17 @@ export function trade(c: Crash, d: Data, s: State, a: string, dollars: number) {
 export function borrow(c: Crash, s: State, dollars: number) { const want = clamp(dollars, 0, Math.max(s.loan, maxLoan(c, s))), up = want - s.loan; if (up < 0) { const back = Math.min(-up, Math.max(0, s.cash)); s.loan -= back; s.cash -= back; } else { s.loan += up; s.cash += up; } }
 /** Moves client money in (+) or out (−). It doesn't count as a gain or a loss. */
 function flow(c: Crash, s: State, dollars: number) { if (dollars >= 0) { s.cash += dollars; return; } let need = -dollars; const fromCash = Math.min(s.cash, need); s.cash -= fromCash; need -= fromCash; if (need > 0) { const all = invested(s), before = equity(s), k = Math.min(1, need * (1 + c.fee) / Math.max(1, all)); for (const a in s.own) s.own[a] *= 1 - k; const cost = need * c.fee; s.unit *= (before - need - cost) / Math.max(1, before - need); } }
-export function choose(c: Crash, s: State, o: Do) { s.mood = clamp(s.mood + (o.mood ?? 0), -40, 30); s.trust = clamp(s.trust + (o.mood ?? 0) * .5, 0, 100); s.office += (o.office ?? 0) * costs(c, s); if (o.aum) flow(c, s, equity(s) * o.aum); if (o.promise) { s.promise = s.unit; s.promised = s.i; } }
-export const canCall = (d: Data, s: State) => d.t[s.i] - s.called >= 45; export function call(c: Crash, d: Data, s: State) { if (!canCall(d, s)) return; s.called = d.t[s.i]; s.mood = clamp(s.mood + 7, -40, 30); s.office -= costs(c, s) * .35; }
-export const hire = (s: State, by: number) => { s.staff = clamp(s.staff + by, 1, 6); };
+export function choose(c: Firm, s: State, o: Do) { s.mood = clamp(s.mood + (o.mood ?? 0), -40, 30); s.trust = clamp(s.trust + (o.mood ?? 0) * .5, 0, 100); s.office += (o.office ?? 0) * costs(c, s); if (o.aum) flow(c, s, equity(s) * o.aum); if (o.promise) { s.promise = s.unit; s.promised = s.i; } }
+export const canCall = (d: Data, s: State) => d.t[s.i] - s.called >= 45; export function call(c: Firm, d: Data, s: State) { if (!canCall(d, s)) return; s.called = d.t[s.i]; s.mood = clamp(s.mood + 7, -40, 30); s.office -= costs(c, s) * .35; }
+export const maxStaff = (s: State) => of(s).staff * 2; export const hire = (s: State, by: number) => { s.staff = clamp(s.staff + by, 1, maxStaff(s)); };
 /** Where client trust is heading, and the reasons, in points. */
 export function feelings(d: Data, s: State) {
-  const dd = s.unit / s.peak - 1, span = 63, k = Math.max(0, s.units.length - 1 - (d.t.length < 100 ? 4 : span)), lag = clamp(s.unit / s.units[k] - s.mkt / s.mkts[k], -.25, .25), idle = s.idle > 90 ? -Math.min(55, (s.idle - 90) / 4) * (s.mkt < s.mktPeak * .85 ? .35 : 1) : 0;
-  return { start: 72, loss: 140 * Math.min(0, dd + .04), lag: 130 * lag, idle, staff: (s.staff - 3) * 4, mood: s.mood };
+  const z = of(s), dd = s.unit / s.peak - 1, span = 63, k = Math.max(0, s.units.length - 1 - (d.t.length < 100 ? 4 : span)), lag = clamp(s.unit / s.units[k] - s.mkt / s.mkts[k], -.25, .25), idle = s.idle > 90 ? -Math.min(55, (s.idle - 90) / 4) * (s.mkt < s.mktPeak * .85 ? .35 : 1) : 0;
+  return { start: z.start, loss: 140 * z.touchy * Math.min(0, dd + .04), lag: 130 * (lag < 0 ? z.touchy : 1) * lag, idle, staff: (s.staff - z.staff) * 4, mood: s.mood };
 }
 export const target = (d: Data, s: State) => clamp(Object.values(feelings(d, s)).reduce((a, b) => a + b, 0), 0, 100);
 /** One trading day, or one month in the oldest crashes. */
-export function step(c: Crash, d: Data, s: State) {
+export function step(c: Firm, d: Data, s: State) {
   if (s.over) return; const i = ++s.i, gap = d.t[i] - d.t[i - 1], before = equity(s); for (const a in s.own) s.own[a] *= 1 + d.r[a][i] / 1e5; const rf = d.r.rf[i] / 1e5; s.cash *= 1 + rf; s.loan *= 1 + rf + (c.id === '1929' ? .04 : .02) * gap / 365;
   let now = equity(s); if (now <= 0) { s.own = Object.fromEntries(Object.keys(s.own).map(a => [a, 0])); s.cash = s.loan = 0; now = 0; } s.unit *= now / before; s.mkt *= 1 + d.r.mkt[i] / 1e5; s.peak = Math.max(s.peak, s.unit); s.mktPeak = Math.max(s.mktPeak, s.mkt); s.worst = Math.max(s.worst, 1 - s.unit / s.peak); s.mktWorst = Math.max(s.mktWorst, 1 - s.mkt / s.mktPeak); s.units.push(s.unit); s.mkts.push(s.mkt);
   if (now <= 0) { s.over = 'broke'; return; }
@@ -53,8 +66,8 @@ export function step(c: Crash, d: Data, s: State) {
 }
 /** How far ahead of doing nothing you must finish for the second star, so luck alone doesn't earn it. */
 export const LEAD = .015;
-/** Stars: still open, better than never touching the starting mix, and never down more than half as much as the market. */
-export const stars = (c: Crash, d: Data, s: State) => s.over !== 'end' ? [false, false, false] : [true, s.unit - 1 > whatIf(c, d, 'nothing') + LEAD, s.worst < s.mktWorst / 2];
+/** Stars: still open, better than never touching the starting mix (you have to have traded: clients taking cash out can lift the result by itself), and never down more than half as much as the market. */
+export const stars = (c: Crash, d: Data, s: State) => s.over !== 'end' ? [false, false, false] : [true, s.trades.length > 0 && s.unit - 1 > whatIf(c, d, 'nothing') + LEAD, s.worst < s.mktWorst / 2];
 /** Doing nothing, day by day: what the starting mix alone would be worth, starting at 1. */
 export function passive(c: Crash, d: Data) { const s = begin(c, d), v = s.own, out = [1]; let cash = s.cash; for (let i = 1; i < d.t.length; i++) { let sum = 0; for (const a in v) sum += v[a] *= 1 + d.r[a][i] / 1e5; cash *= 1 + d.r.rf[i] / 1e5; out.push((sum + cash) / c.aum); } return out; }
 /** What one plan would have done, for the ending: hold the starting mix, hold cash, or hold stocks. */

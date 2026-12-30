@@ -1,4 +1,4 @@
-import { CRASHES, EARLIER, type Crash } from './crashes.ts'; import facts from './facts.json'; import line from './line.json'; import { h, calm } from './dom.ts'; import { save, total, write } from './store.ts'; import { tour, type Tour } from './tour.ts'; import { homeSteps } from './guide.ts'; import { accountSlot } from './account.ts'; import { BADGES, earned, type Badge } from './badges.ts'; import { today } from './daily.ts';
+import { CRASHES, EARLIER, type Crash } from './crashes.ts'; import facts from './facts.json'; import line from './line.json'; import { h, calm } from './dom.ts'; import { save, total, write } from './store.ts'; import { tour, type Tour } from './tour.ts'; import { homeSteps } from './guide.ts'; import { accountSlot } from './account.ts'; import { BADGES, earned, type Badge } from './badges.ts'; import { today } from './daily.ts'; import { sizePick } from './size.ts';
 const F = facts as Record<string, { fall: number; top: string; low: string; back: string | null; days: number }>, NS = 'http://www.w3.org/2000/svg';
 const month = (d: string) => (+d.slice(0, 4) - 1871) * 12 + +d.slice(5, 7) - 1;
 export const recover = (id: string) => { const f = F[id]; if (!f.back) return 'not yet'; const m = month(f.back) - month(f.top); return m < 24 ? `${m} months` : `${Math.round(m / 12)} years`; };
@@ -63,6 +63,7 @@ export function home(app: HTMLElement) {
       h('h2', {}, c.name),
       h('p', { class: 'hook' }, c.hook),
       spark(c, 420, 70),
+      sizePick(c, true),
       h('div', { class: 'tk-foot' }, h('a', { class: 'go', href: `#/play/${c.id}` }, best ? 'Play it again' : 'Run the firm'), best ? star(best.stars) : h('span', { class: 'tk-back' }, `Took ${recover(c.id)} to recover`)));
   };
   slide.addEventListener('input', () => pick(CRASHES[+slide.value]));
