@@ -1,4 +1,4 @@
-import { CRASHES, EARLIER, type Crash } from './crashes.ts'; import facts from './facts.json'; import line from './line.json'; import { h, calm } from './dom.ts'; import { save, total, write } from './store.ts'; import { tour, type Tour } from './tour.ts'; import { homeSteps } from './guide.ts'; import { accountSlot } from './account.ts'; import { BADGES, earned, type Badge } from './badges.ts'; import { today } from './daily.ts'; import { sizePick } from './size.ts'; import { crest, dress } from './look.ts'; import { gear, onPrefs, openSettings } from './settings.ts';
+import { CRASHES, EARLIER, type Crash } from './crashes.ts'; import facts from './facts.json'; import line from './line.json'; import { h, calm } from './dom.ts'; import { save, total, write } from './store.ts'; import { tour, type Tour } from './tour.ts'; import { homeSteps } from './guide.ts'; import { accountSlot } from './account.ts'; import { BADGES, earned, type Badge } from './badges.ts'; import { today } from './daily.ts'; import { sizePick } from './size.ts'; import { crest, dress } from './look.ts'; import * as music from './music.ts'; import { gear, onPrefs, openSettings } from './settings.ts';
 const F = facts as Record<string, { fall: number; top: string; low: string; back: string | null; days: number }>, NS = 'http://www.w3.org/2000/svg';
 const month = (d: string) => (+d.slice(0, 4) - 1871) * 12 + +d.slice(5, 7) - 1;
 export const recover = (id: string) => { const f = F[id]; if (!f.back) return 'not yet'; const m = month(f.back) - month(f.top); return m < 24 ? `${m} months` : `${Math.round(m / 12)} years`; };
@@ -31,7 +31,7 @@ function spark(c: Crash, W = 200, H = 56) {
 }
 
 export function home(app: HTMLElement) {
-  dress('home');
+  dress('home'); music.scene(0);
   const next = CRASHES.find(c => c.id === '1929' && !save.best[c.id]) ?? CRASHES.find(c => !save.best[c.id]) ?? CRASHES.find(c => c.id === '1929')!;
   const g = save.game, gc = g && CRASHES.find(c => c.id === g.id), played = Object.keys(save.best).length, mine = earned(save), done = save.daily?.[0] === today() ? save.daily : null;
   let on = next;

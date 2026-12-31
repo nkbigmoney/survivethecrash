@@ -8,7 +8,8 @@ import { news, wake } from './sound.ts';
 const heard = new Set<(p: Prefs) => void>();
 /** Calls back whenever a setting changes. Returns a way to stop. */
 export const onPrefs = (f: (p: Prefs) => void) => { heard.add(f); return () => { heard.delete(f); }; };
-function set(change: Partial<Prefs>) { save.prefs = { ...save.prefs, ...change }; write(); redress(); show(); heard.forEach(f => f(save.prefs)); }
+/** Changes a setting everywhere at once. `looks` is false for the ones you can't see. */
+export function set(change: Partial<Prefs>, looks = true) { save.prefs = { ...save.prefs, ...change }; write(); if (looks) redress(); show(); heard.forEach(f => f(save.prefs)); }
 
 let paints: (() => void)[] = [], closed = () => {};
 const show = () => paints.forEach(f => f());
@@ -18,7 +19,7 @@ const press = (on: () => boolean, props: Record<string, unknown>, ...kids: Param
 const pick = <K extends keyof Prefs>(name: string, key: K, all: [Prefs[K], string][], after = () => {}) => h('div', { class: 'st-row' }, h('span', { class: 'st-l' }, name), h('div', { class: 'seg', role: 'group', 'aria-label': name }, ...all.map(([v, t]) => press(() => save.prefs[key] === v, { click: () => { set({ [key]: v } as Partial<Prefs>); after(); } }, t))));
 /** A switch. */
 const flip = (name: string, how: string, is: () => boolean, to: (on: boolean) => void) => h('label', { class: 'st-sw' }, live(h('input', { type: 'checkbox', change: (e: Event) => to((e.target as HTMLInputElement).checked) }), i => { i.checked = is(); }), h('span', {}, h('b', {}, name), h('span', {}, how)));
-const yes = (key: 'own' | 'safe' | 'still' | 'tape' | 'wild', name: string, how: string, not = false) => flip(name, how, () => save.prefs[key] !== not, on => set({ [key]: on !== not }));
+const yes = (key: 'own' | 'safe' | 'still' | 'tape' | 'wild' | 'play', name: string, how: string, not = false) => flip(name, how, () => save.prefs[key] !== not, on => set({ [key]: on !== not }));
 
 const body = h('div', { class: 'st-in' }), box = h('dialog', { class: 'acct st', 'aria-labelledby': 'settings-h' }, h('header', {}, h('h2', { id: 'settings-h' }, 'Settings'), h('button', { type: 'button', class: 'x', 'aria-label': 'Close', click: () => box.close() }, h('span', { 'aria-hidden': 'true' }, '×'))), body);
 box.addEventListener('click', e => { if (e.target === box) box.close(); }); box.addEventListener('keydown', e => e.stopPropagation());
@@ -42,7 +43,8 @@ function fill() {
       yes('safe', 'Color-blind friendly', 'Gains are blue and losses are orange, instead of green and red.'),
       yes('still', 'Less movement', 'Turns off animation and the rolling ticker.')),
     part('While you play',
-      pick('Sound', 'sound', [[0, 'Off'], [1, 'Soft'], [2, 'Loud']], () => { wake(); setTimeout(news, 80); }),
+      yes('play', 'Music', 'Plays on the record player in the corner, where you can change the record.'),
+      pick('Sound effects', 'sound', [[0, 'Off'], [1, 'Soft'], [2, 'Loud']], () => { wake(); setTimeout(news, 80); }),
       pick('Stop the clock for', 'stop', [['all', 'All big news'], ['ask', 'Only decisions']]),
       yes('wild', 'Slow down on wild days', 'The biggest moves play out slowly enough to watch.'),
       yes('tape', 'Show the ticker', 'The strip of prices above the chart.')),

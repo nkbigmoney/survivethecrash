@@ -1,5 +1,5 @@
 import '@fontsource-variable/archivo/wdth.css'; import '@fontsource/old-standard-tt/latin-700.css'; import '@fontsource/limelight/latin-400.css'; import '@fontsource/bowlby-one/latin-400.css'; import '@fontsource/ibm-plex-mono/latin-600.css'; import './style.css';
-import { CRASHES } from './crashes.ts'; import { home } from './home.ts'; import { play } from './game.ts'; import { save } from './store.ts'; import { h } from './dom.ts'; import { start } from './account.ts'; import { dress } from './look.ts'; import { crashOf, today } from './daily.ts';
+import { CRASHES } from './crashes.ts'; import { home } from './home.ts'; import { play } from './game.ts'; import { save } from './store.ts'; import { h } from './dom.ts'; import { start } from './account.ts'; import { dress } from './look.ts'; import './player.ts'; import { crashOf, today } from './daily.ts';
 const app = document.getElementById('app')!; let stop: (() => void) | void, turn = 0, first = true;
 export const say = (t: string) => { const s = document.getElementById('say')!; s.textContent = t; s.classList.add('on'); clearTimeout((s as { t?: number }).t); (s as { t?: number }).t = window.setTimeout(() => s.classList.remove('on'), 3600); };
 /** Is the saved game the one this address is for? */

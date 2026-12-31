@@ -4,8 +4,8 @@ import { cleanName, cleanPrefs, COLORS, initials, NAMES, plain, RULES } from '..
 const by = (id: string) => CRASHES.find(c => c.id === id)!, data = (id: string): G.Data => JSON.parse(readFileSync(`public/data/${id}.json`, 'utf8'));
 
 test('broken or old settings fall back to the defaults', () => {
-  for (const v of [undefined, null, 5, 'x', [], {}, { firm: 5, mark: 'skull', color: 99, look: 'x', night: 1, sound: 9, stop: 'no', tape: 'yes', rules: 'loan' }, { color: 'length' }, { color: 1.5 }]) expect(cleanPrefs(v)).toEqual(plain());
-  const mine = { ...plain(), firm: 'Rainy Day Trust', mark: 'ship', color: 3, own: true, look: 'term', night: 'auto', safe: true, still: true, tape: false, stop: 'ask', wild: false, sound: 2, rules: ['loan', 'month'] };
+  for (const v of [undefined, null, 5, 'x', [], {}, { firm: 5, mark: 'skull', color: 99, look: 'x', night: 1, sound: 9, stop: 'no', tape: 'yes', rules: 'loan', play: 1, record: 'polka', volume: 400 }, { volume: NaN }, { color: 'length' }, { color: 1.5 }]) expect(cleanPrefs(v)).toEqual(plain());
+  const mine = { ...plain(), firm: 'Rainy Day Trust', mark: 'ship', color: 3, own: true, look: 'term', night: 'auto', safe: true, still: true, tape: false, stop: 'ask', wild: false, sound: 2, play: false, record: 'edm', volume: 0, rules: ['loan', 'month'] };
   expect(cleanPrefs(JSON.parse(JSON.stringify(mine)))).toEqual(mine); expect(cleanPrefs({ rules: ['month', 'nope', 'loan', 'loan'] }).rules).toEqual(['loan', 'month']);
 });
 test('a firm name is short and has nothing invisible in it', () => {

@@ -17,7 +17,7 @@ export interface Tour { did(signal: string): void; stop(): void }
 
 const GAP = 14, EDGE = 12;
 /** How much of the bottom of the screen the phone's fixed controls take up. */
-const foot = (t: HTMLElement | null) => { const c = document.querySelector<HTMLElement>('.ctl'); return c && !(t && c.contains(t)) && getComputedStyle(c).position === 'fixed' ? c.offsetHeight : 0; };
+const foot = (t: HTMLElement | null) => { const c = document.querySelector<HTMLElement>('.ctl'); return c && !(t && (c.contains(t) || t.closest('.deck'))) && getComputedStyle(c).position === 'fixed' ? c.offsetHeight : 0; };
 
 export function tour(steps: Step[], last: string, end: (finished: boolean) => void): Tour {
   let k = 0, on = true, raf = 0, target: HTMLElement | null = null, was = '';
@@ -58,7 +58,7 @@ export function tour(steps: Step[], last: string, end: (finished: boolean) => vo
     was = '';
     if (target) {
       const bar = document.querySelector<HTMLElement>('.bar')?.offsetHeight ?? 0, r = target.getBoundingClientRect();
-      if (!target.closest('.ctl') && (r.top < bar + 8 || r.bottom > innerHeight - 8 - foot(target))) scrollTo({ top: Math.max(0, scrollY + r.top - bar - 16), behavior: calm() ? 'auto' : 'smooth' });
+      if (!target.closest('.ctl,.deck') && (r.top < bar + 8 || r.bottom > innerHeight - 8 - foot(target))) scrollTo({ top: Math.max(0, scrollY + r.top - bar - 16), behavior: calm() ? 'auto' : 'smooth' });
     }
     const next = h('button', { class: 'go', type: 'button', click: () => final ? stop(true) : show(k + 1) }, final ? last : 'Next');
     card.replaceChildren(

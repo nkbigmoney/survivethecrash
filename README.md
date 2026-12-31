@@ -67,7 +67,8 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 **Make it yours**
 - **Name your firm** and give it a crest and a color. The name goes on your desk, your results and what you share.
 - **Choose the look:** let the desk match the year, or keep one style for every crash. There's a dark mode, color-blind friendly colors and an option for less movement.
-- **Choose how it plays:** turn on sound, stop the clock only for decisions, hide the ticker or skip the slow motion on wild days.
+- **A record player** in the corner with eight records, from jazz and ragtime to rap beats and EDM. The music gets darker as the market falls, and sounds like it's in the next room while the clock is stopped.
+- **Choose how it plays:** turn on sound effects, stop the clock only for decisions, hide the ticker or skip the slow motion on wild days.
 - **House rules** make a run harder: no borrowing, no calling clients, or one trading day a month. Your result says you kept them.
 
 **Live through it**
@@ -116,6 +117,7 @@ It's a history game, not investing advice.
 
 - TypeScript and [Vite](https://vite.dev), with no framework
 - Canvas for the chart and the ticker tape
+- The Web Audio API for the music and sounds, with no audio files
 - [Vitest](https://vitest.dev) for tests
 - [Vercel Functions](https://vercel.com/docs/functions) and private [Vercel Blob](https://vercel.com/docs/vercel-blob) storage, only for sign-in, saved stars and problem reports
 - [Google Identity Services](https://developers.google.com/identity/gsi/web) for sign-in

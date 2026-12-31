@@ -1,8 +1,9 @@
 // Sound, made on the spot so there's nothing to download. It's off until someone turns it on.
 import { save } from './store.ts';
 let ctx: AudioContext | null = null, last = 0;
-/** Browsers only allow sound after a press, so this is called from one. */
-export function wake() { if (!save.prefs.sound) return; try { ctx ??= new AudioContext(); if (ctx.state !== 'running') void ctx.resume().catch(() => {}); } catch { ctx = null; } }
+/** The one audio output, shared with the music. Browsers only allow sound after a press, so this is called from one. */
+export function open() { try { ctx ??= new AudioContext(); if (ctx.state !== 'running') void ctx.resume().catch(() => {}); } catch { ctx = null; } return ctx; }
+export const wake = () => { if (save.prefs.sound) open(); };
 function note(hz: number, to: number, long: number, loud: number, type: OscillatorType = 'sine', wait = 0) {
   const level = save.prefs.sound; if (!level || !ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime + wait, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(hz, t); o.frequency.exponentialRampToValueAtTime(to, t + long);

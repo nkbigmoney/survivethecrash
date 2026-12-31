@@ -17,7 +17,7 @@ A browser game: run an investment firm through 30 real market crashes, 1873 to 2
 - Vercel needs `GOOGLE_CLIENT_ID` and a private Blob store. The sign-in button hides itself without them. `api/_owner.js` holds a one-way fingerprint of the maintainer's Google account, who gets a Reports tab
 - Difficulty is the size of the firm: `SIZES` in `engine.ts`, `sized()` applies it, `src/size.ts` is the picker. Medium is the original game. The daily crash is always medium, so it's the same for everyone. Results keep the most stars per size in `by`; ones from before sizes count as medium
 - `src/replay.ts` scores each move for the ending: against leaving the money in cash, from the day it was made until it was undone. `s.moves` records them. A test proves the scores add up to the gap between you and doing nothing, so keep that true after changing `trade()` or `step()`
-- `npm test` (48 tests, including famous days), `npm run bots` (balance check; run it after changing any rule, with `-- 0`, `-- 1` and `-- 2` for each size)
+- `npm test` (52 tests, including famous days), `npm run bots` (balance check; run it after changing any rule, with `-- 0`, `-- 1` and `-- 2` for each size)
 
 - `src/daily.ts` deals one mystery crash a day by the visitor's own date, the same for everyone. Changing `POOL` or `deal` changes every day's crash
 - `src/badges.ts`: badges with `from` are worked out from results. Those with `run` are saved in `badges` when a run ends. A test proves each can be earned
@@ -29,6 +29,12 @@ A browser game: run an investment firm through 30 real market crashes, 1873 to 2
 - Set the page's look with `dress()`, never `document.body.className`, or the player's style, dark mode and colors are lost
 - House rules are copied to `s.rules` when a run starts, and enforced in `engine.ts`. They may only make the game harder. The daily crash ignores them
 - Firm names are typed by people, so only ever put them on the page as text
+
+## Music
+- `src/band.ts` is the instruments and the eight records, written as notes and played live. `src/music.ts` decides what plays and when, `src/player.ts` is the record player in the corner
+- Seven tunes are original. The classical one is Grieg's "In the Hall of the Mountain King" (1875, public domain). Never copy a tune that's still under copyright
+- `music.scene(0 to 2, quiet)` tells it how bad the market is and whether the clock is stopped. With "Match the year" it follows the look of the page, so a mystery crash never gives away its year
+- It starts at the visitor's first press, because browsers don't allow it sooner. Their choice is kept in `prefs`. New records go in `SONGS`, `RECORDS` and maybe `FOR`; set `gain` so they're about as loud as the others
 
 ## The guide
 `src/tour.ts` lights up one part of the page at a time; `src/guide.ts` is what it says. It runs once: `greeted` for the front page and `toured` for the desk, both kept in this browser. At the desk it runs on a practice copy (`practice` in `game.ts`), then puts the real game back. A step with `wait` lets people use the lit part and says `then` once they have. If you add a control to the desk, add a step.
