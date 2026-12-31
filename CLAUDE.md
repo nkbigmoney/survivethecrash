@@ -23,7 +23,7 @@ A browser game: run an investment firm through 30 real market crashes, 1873 to 2
 - `src/badges.ts`: badges with `from` are worked out from results. Those with `run` are saved in `badges` when a run ends. A test proves each can be earned
 
 - `src/challenge.ts` packs a finished run into a link (`#/vs/<run>`), and `src/versus.ts` is its screens. `#/vs/<reply>/<first>` shows two runs on one chart. No server is involved. `unpack()` is the only way in: links come from strangers, so it checks everything and the name goes on the page as text. If the format changes, raise the version byte, because old links are out there
-- A challenge fixes the size and house rules for that run (`s.vs`), without changing the player's own settings. Mystery and daily challenges never show the year before the guess. `save.sent` remembers which links came from this browser, so it knows which line is "You"
+- A challenge fixes the size and house rules for that run (`s.vs`), without changing the player's own settings. Mystery and daily challenges never show the year before the guess. Someone who has never played gets the guide first, and its first card says who challenged them (`dare` in `src/guide.ts`). `save.sent` remembers which links came from this browser, so it knows which line is "You"
 
 - Reloading picks the saved game back up. `s.seen` is the last event the player finished with, so an unanswered decision comes back. `record()` in `end.ts` saves the result the moment a run ends
 

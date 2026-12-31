@@ -14,12 +14,15 @@ export const homeSteps = (at: (q: string) => HTMLElement | null): Step[] => [
 
 export interface Desk {
   c: Crash; blind: boolean; when: string;
+  /** Set when a friend sent this crash: who they are, and how they did. */
+  dare?: { who: string; how: string };
   stage: HTMLElement; holds: HTMLElement; cash: HTMLElement; quick: HTMLElement; loan: HTMLElement | null; people: HTMLElement; office: HTMLElement; goals: HTMLElement; gear: HTMLElement; ctl: HTMLElement;
   pause: () => void;
 }
 
 /** The first time at the desk, and whenever someone presses the question mark. */
 export const deskSteps = (o: Desk): Step[] => [
+  o.dare ? { at: () => null, title: `${o.dare.who} challenged you`, text: `${o.dare.how} Now it’s your turn, with the same crash and the same rules. Here’s how to play first. This part is practice, so press anything you like. Nothing counts yet.` } :
   { at: () => null, title: 'Welcome to your firm', text: `${o.blind ? 'You don’t know the year.' : `It’s ${o.when}.`} Clients have handed you ${cash(o.c.aum)} of their savings, and a crash is coming. Get them through it. This is a practice run, so press anything you like. Nothing counts yet.` },
   { at: () => o.stage, title: 'How you’re doing', text: 'The thick line is your firm. The thin one is the whole market. The dashed one is where you’d be if you had never touched a thing. You want to be above the dashes.' },
   { at: () => o.holds, title: 'What you own', text: `Each row is an industry with real prices. Drag a slider to buy or sell, or tap − and +. Every trade costs ${+(o.c.fee * 100).toFixed(2)}% of what you move, so don’t fiddle.`, ask: 'Try it: buy or sell something.', wait: 'trade', then: 'Done. That was a trade.' },
