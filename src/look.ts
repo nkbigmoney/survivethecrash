@@ -31,7 +31,7 @@ export function dress(p: string, e = '') {
   document.documentElement.style.background = ''; // index.html sets it, so a dark page doesn't flash white first
   document.body.className = [p, look, night && 'night', s.safe && 'safe', s.still && 'still', !s.tape && 'no-tape'].filter(Boolean).join(' ');
   quiet.on = s.still; const [, light, dark] = COLORS[s.color];
-  ink.textContent = s.own ? `.game{--you:${light}!important}.game.term,.game.night{--you:${dark}!important}` : '';
+  ink.textContent = s.own ? `.game{--you:${light}!important}.game.term,.game.night{--you:${dark}!important}${s.color > 5 ? '.game{--rival:#0b6675!important}.game.term,.game.night{--rival:#62d3e0!important}' : ''}` : '';
   document.body.dataset.look = String(++turn); // tells the chart its colors may have changed
 }
 /** The same page again, after a setting changed. */

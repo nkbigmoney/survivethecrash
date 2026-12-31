@@ -93,7 +93,7 @@ export function home(app: HTMLElement) {
           h('h1', {}, 'Run a firm through every great crash'),
           h('p', { class: 'lead' }, `Other people’s money, real prices and real events. ${CRASHES.length} crashes, from the railroad panic of 1873 to the tariffs of 2025.`),
           g && gc && !g.over
-            ? h('p', { class: 'resume' }, h('a', { class: 'go', href: '#/play/saved/resume' }, 'Pick up where you left off'), h('span', {}, g.blind ? 'You left a mystery crash unfinished.' : `You left ${lower(gc.name)} of ${gc.year} unfinished.`))
+            ? h('p', { class: 'resume' }, h('a', { class: 'go', href: '#/play/saved/resume' }, 'Pick up where you left off'), h('span', {}, g.vs ? 'You left a friend’s challenge unfinished.' : g.blind ? 'You left a mystery crash unfinished.' : `You left ${lower(gc.name)} of ${gc.year} unfinished.`))
             : h('p', { class: 'resume' }, h('button', { class: 'go', type: 'button', click: learn }, save.toured ? 'Replay the guide' : 'Show me how to play'), h('span', {}, save.toured ? 'Or pick a crash below.' : 'It takes about a minute, and you try everything yourself.')),
           door),
         ticket),

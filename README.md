@@ -79,6 +79,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 **Play for something**
 - **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market. They light up while you play, and a dashed line on the chart shows where doing nothing would have left you.
 - **Daily crash:** one crash a day with no dates or headlines, the same for everyone. Survive it, then guess which one it was.
+- **Challenge a friend.** Finish a crash and send a link. They get the same crash, the same size firm and the same house rules, and at the end both of your lines go on one chart. They can send theirs back too. The whole run is packed into the link, so nothing is uploaded.
 - **15 badges**, such as Steady hands for making it through without a single trade.
 - **A replay of your run** plays the whole crash back in a few seconds and marks your best and worst moves, with what each one made or cost you.
 - **Every ending** compares you with three simple plans and explains what really happened.

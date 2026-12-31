@@ -17,10 +17,13 @@ A browser game: run an investment firm through 30 real market crashes, 1873 to 2
 - Vercel needs `GOOGLE_CLIENT_ID` and a private Blob store. The sign-in button hides itself without them. `api/_owner.js` holds a one-way fingerprint of the maintainer's Google account, who gets a Reports tab
 - Difficulty is the size of the firm: `SIZES` in `engine.ts`, `sized()` applies it, `src/size.ts` is the picker. Medium is the original game. The daily crash is always medium, so it's the same for everyone. Results keep the most stars per size in `by`; ones from before sizes count as medium
 - `src/replay.ts` scores each move for the ending: against leaving the money in cash, from the day it was made until it was undone. `s.moves` records them. A test proves the scores add up to the gap between you and doing nothing, so keep that true after changing `trade()` or `step()`
-- `npm test` (52 tests, including famous days), `npm run bots` (balance check; run it after changing any rule, with `-- 0`, `-- 1` and `-- 2` for each size)
+- `npm test` (58 tests, including famous days), `npm run bots` (balance check; run it after changing any rule, with `-- 0`, `-- 1` and `-- 2` for each size)
 
 - `src/daily.ts` deals one mystery crash a day by the visitor's own date, the same for everyone. Changing `POOL` or `deal` changes every day's crash
 - `src/badges.ts`: badges with `from` are worked out from results. Those with `run` are saved in `badges` when a run ends. A test proves each can be earned
+
+- `src/challenge.ts` packs a finished run into a link (`#/vs/<run>`), and `src/versus.ts` is its screens. `#/vs/<reply>/<first>` shows two runs on one chart. No server is involved. `unpack()` is the only way in: links come from strangers, so it checks everything and the name goes on the page as text. If the format changes, raise the version byte, because old links are out there
+- A challenge fixes the size and house rules for that run (`s.vs`), without changing the player's own settings. Mystery and daily challenges never show the year before the guess. `save.sent` remembers which links came from this browser, so it knows which line is "You"
 
 - Reloading picks the saved game back up. `s.seen` is the last event the player finished with, so an unanswered decision comes back. `record()` in `end.ts` saves the result the moment a run ends
 
