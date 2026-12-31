@@ -14,7 +14,7 @@ export const homeSteps = (at: (q: string) => HTMLElement | null): Step[] => [
 
 export interface Desk {
   c: Crash; blind: boolean; when: string;
-  stage: HTMLElement; holds: HTMLElement; cash: HTMLElement; quick: HTMLElement; loan: HTMLElement | null; people: HTMLElement; office: HTMLElement; goals: HTMLElement; ctl: HTMLElement;
+  stage: HTMLElement; holds: HTMLElement; cash: HTMLElement; quick: HTMLElement; loan: HTMLElement | null; people: HTMLElement; office: HTMLElement; goals: HTMLElement; gear: HTMLElement; ctl: HTMLElement;
   pause: () => void;
 }
 
@@ -30,5 +30,6 @@ export const deskSteps = (o: Desk): Step[] => [
   { at: () => o.office, title: 'The office', text: 'Clients pay you a small fee each month, and it has to cover pay and rent. More staff means someone always picks up the phone. If the money runs out, you close.' },
   { at: () => o.goals, title: 'Three stars to win', text: `Keep the doors open to the end. Finish more than ${LEAD * 100} points ahead of doing nothing. Never fall more than half as far as the market does. A star lights up here while you’re on track for it.` },
   { at: () => o.ctl, before: () => scrollTo(0, 0), title: 'The clock', text: 'Nothing moves until you start it. Pause whenever you want to think, and change the speed if it’s dragging. On a keyboard, space pauses and 1, 2 and 3 set the speed.', ask: 'Try it: start the clock and watch the lines.', wait: 'clock', then: 'There it goes. Press Next when you’ve seen enough.' },
+  { at: () => o.gear, before: () => { o.pause(); scrollTo(0, 0); }, title: 'Make it yours', text: 'Name your firm, pick a crest and a look, turn on sound, or set house rules that make it harder. It’s all in here whenever you want it.' },
   { at: () => null, before: o.pause, title: 'You’re ready', text: o.blind ? 'The clock stops when you have a decision to make. There’s no right answer, only what happens next. Press ? at the top to see this guide again.' : 'The clock stops for big news, and sometimes you’ll have a decision to make. Read it, change what you own if you want to, then keep going. Press ? at the top to see this guide again.' },
 ];

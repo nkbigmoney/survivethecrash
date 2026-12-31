@@ -9,4 +9,6 @@ export const cash = (x: number) => { const a = Math.abs(x), s = x < 0 ? '−$' :
 const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const day = (d: string) => { const [y, m, dd] = d.split('-').map(Number); return dd ? `${M[m - 1]} ${dd}, ${y}` : `${M[m - 1]} ${y}`; };
 export const weekday = (d: string) => d.length > 7 ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(d).getUTCDay()] : '';
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Set when someone turns animation off in the settings. */
+export const quiet = { on: false };
+export const calm = () => quiet.on || matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -8,7 +8,7 @@ interface Kit { W: number; H: number; era: string; v: Record<string, string> }
 const kits = new WeakMap<HTMLCanvasElement, Kit>(), NAMES = ['--body', '--dim', '--line', '--accent', '--panel', '--you', '--mkt', '--up', '--down'];
 const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(all => { for (const { target: c, contentRect: r } of all as unknown as { target: HTMLCanvasElement; contentRect: DOMRect }[]) { const kit = kits.get(c); if (!c.isConnected) { watch!.unobserve(c); continue; } if (kit && (kit.W !== r.width || kit.H !== r.height)) { kit.W = r.width; kit.H = r.height; c.dispatchEvent(new Event('fit')); } } });
 function kitOf(c: HTMLCanvasElement) {
-  let kit = kits.get(c); const era = document.body.className;
+  let kit = kits.get(c); const era = document.body.className + document.body.dataset.look;
   if (!kit || !kit.W) { const r = c.getBoundingClientRect(); if (!r.width || !r.height) return null; if (!kit) watch?.observe(c); kits.set(c, kit = { W: r.width, H: r.height, era: '', v: {} }); }
   if (kit.era !== era) { const css = getComputedStyle(c); kit.era = era; for (const n of NAMES) kit.v[n] = css.getPropertyValue(n).trim(); }
   return kit;

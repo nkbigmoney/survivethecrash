@@ -1,4 +1,4 @@
-import { CRASHES, EARLIER, type Crash } from './crashes.ts'; import facts from './facts.json'; import line from './line.json'; import { h, calm } from './dom.ts'; import { save, total, write } from './store.ts'; import { tour, type Tour } from './tour.ts'; import { homeSteps } from './guide.ts'; import { accountSlot } from './account.ts'; import { BADGES, earned, type Badge } from './badges.ts'; import { today } from './daily.ts'; import { sizePick } from './size.ts';
+import { CRASHES, EARLIER, type Crash } from './crashes.ts'; import facts from './facts.json'; import line from './line.json'; import { h, calm } from './dom.ts'; import { save, total, write } from './store.ts'; import { tour, type Tour } from './tour.ts'; import { homeSteps } from './guide.ts'; import { accountSlot } from './account.ts'; import { BADGES, earned, type Badge } from './badges.ts'; import { today } from './daily.ts'; import { sizePick } from './size.ts'; import { crest, dress } from './look.ts'; import { gear, onPrefs, openSettings } from './settings.ts';
 const F = facts as Record<string, { fall: number; top: string; low: string; back: string | null; days: number }>, NS = 'http://www.w3.org/2000/svg';
 const month = (d: string) => (+d.slice(0, 4) - 1871) * 12 + +d.slice(5, 7) - 1;
 export const recover = (id: string) => { const f = F[id]; if (!f.back) return 'not yet'; const m = month(f.back) - month(f.top); return m < 24 ? `${m} months` : `${Math.round(m / 12)} years`; };
@@ -31,7 +31,7 @@ function spark(c: Crash, W = 200, H = 56) {
 }
 
 export function home(app: HTMLElement) {
-  document.body.className = 'home';
+  dress('home');
   const next = CRASHES.find(c => c.id === '1929' && !save.best[c.id]) ?? CRASHES.find(c => !save.best[c.id]) ?? CRASHES.find(c => c.id === '1929')!;
   const g = save.game, gc = g && CRASHES.find(c => c.id === g.id), played = Object.keys(save.best).length, mine = earned(save), done = save.daily?.[0] === today() ? save.daily : null;
   let on = next;
@@ -72,6 +72,10 @@ export function home(app: HTMLElement) {
   market.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' ? e.buttons : true) near(e); });
   market.addEventListener('pointerdown', near);
 
+  // The plate by the door: your firm's name and crest. Pressing it opens the settings.
+  const door = h('button', { class: 'door', type: 'button', click: () => openSettings() }), plate = () => door.replaceChildren(crest(44), h('span', {}, h('b', {}, save.prefs.firm || 'Name your firm'), h('span', {}, save.prefs.firm ? 'Change your firm and settings' : 'Pick a crest, a look, sounds and house rules'))), off = onPrefs(plate);
+  plate();
+
   const learn = () => { save.toured = false; write(); location.hash = '#/play/1929'; };
   const cardFor = (c: Crash) => {
     const b = save.best[c.id];
@@ -82,7 +86,7 @@ export function home(app: HTMLElement) {
   app.replaceChildren(
     h('header', { class: 'top' },
       h('a', { href: '#/', class: 'brand' }, h('img', { src: '/icon.svg', alt: '', width: 34, height: 34 }), 'Survive the Crash'),
-      h('nav', {}, played ? h('span', { class: 'score' }, `${total()} of ${CRASHES.length * 3} stars`) : null, h('button', { class: 'link', type: 'button', click: learn }, 'How to play'), h('a', { href: '#/play/daily', class: 'nav-daily' }, 'Daily crash'), accountSlot())),
+      h('nav', {}, played ? h('span', { class: 'score' }, `${total()} of ${CRASHES.length * 3} stars`) : null, h('button', { class: 'link', type: 'button', click: learn }, 'How to play'), h('a', { href: '#/play/daily', class: 'nav-daily' }, 'Daily crash'), accountSlot(), gear())),
     h('main', {},
       h('section', { class: 'hero' },
         h('div', { class: 'pitch' },
@@ -90,7 +94,8 @@ export function home(app: HTMLElement) {
           h('p', { class: 'lead' }, `Other people’s money, real prices and real events. ${CRASHES.length} crashes, from the railroad panic of 1873 to the tariffs of 2025.`),
           g && gc && !g.over
             ? h('p', { class: 'resume' }, h('a', { class: 'go', href: '#/play/saved/resume' }, 'Pick up where you left off'), h('span', {}, g.blind ? 'You left a mystery crash unfinished.' : `You left ${lower(gc.name)} of ${gc.year} unfinished.`))
-            : h('p', { class: 'resume' }, h('button', { class: 'go', type: 'button', click: learn }, save.toured ? 'Replay the guide' : 'Show me how to play'), h('span', {}, save.toured ? 'Or pick a crash below.' : 'It takes about a minute, and you try everything yourself.'))),
+            : h('p', { class: 'resume' }, h('button', { class: 'go', type: 'button', click: learn }, save.toured ? 'Replay the guide' : 'Show me how to play'), h('span', {}, save.toured ? 'Or pick a crash below.' : 'It takes about a minute, and you try everything yourself.')),
+          door),
         ticket),
       h('section', { class: 'timeline' }, market, slide, h('p', { class: 'ends', 'aria-hidden': 'true' }, h('span', {}, '1871'), h('span', {}, 'Drag to any red drop'), h('span', {}, 'Today'))),
       h('section', { class: 'mystery' },
@@ -117,6 +122,6 @@ export function home(app: HTMLElement) {
   if (!save.greeted && !save.toured && !played && !g) wait = window.setTimeout(begin, calm() ? 0 : 1900); // once the line has drawn itself
   slide.addEventListener('input', () => guide?.did('pick'));
   market.addEventListener('pointerdown', () => guide?.did('pick'));
-  return () => { clearTimeout(wait); guide?.stop(); };
+  return () => { clearTimeout(wait); guide?.stop(); off(); };
 }
 export const foot = () => h('footer', {}, h('p', {}, 'Prices: ', h('a', { href: 'https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html' }, 'Kenneth R. French Data Library'), ' (copyright Eugene F. Fama and Kenneth R. French), ', h('a', { href: 'https://shillerdata.com' }, 'Robert Shiller'), ' and ', h('a', { href: 'https://fred.stlouisfed.org' }, 'FRED'), '. Gold prices are monthly averages, and daily bond prices are worked out from interest rates.'), h('p', {}, 'This is a history game, not investing advice. No ads and no tracking.'), h('p', { class: 'links' }, h('span', {}, 'Made by ', h('a', { href: 'https://nitinkalluru.vercel.app' }, 'Nitin Kalluru')), h('a', { href: '/privacy' }, 'Privacy'), h('a', { href: '/terms' }, 'Terms'), h('button', { type: 'button', class: 'rp-link', click: () => { const at = location.hash; import('./report.ts').then(m => m.openReport(/^#\/play\/(\d{4}|mystery|daily)$/.test(at) ? at.slice(1) : '/')).catch(() => {}); } }, 'Report a problem')));

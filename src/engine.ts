@@ -1,7 +1,7 @@
 // The rules. No screens in here, so tests and scripts can play whole games.
 import type { Crash } from './crashes.ts'; import type { Do } from './asks.ts';
 export interface Data { d0: string; t: number[]; ev: number[]; r: Record<string, number[]> }
-export interface State { id: string; size?: number; i: number; own: Record<string, number>; cash: number; loan: number; unit: number; peak: number; worst: number; mkt: number; mktPeak: number; mktWorst: number; trust: number; mood: number; idle: number; staff: number; office: number; called: number; promise: number | null; promised: number; paid: number; start: number; seen: number; units: number[]; mkts: number[]; trades: number[]; /** Day, what, how much (as a share of the firm, scaled by how it has done), and 1 if the broker did it. Games saved before the replay existed don't have it. */ moves?: [number, string, number, 1?][]; over: '' | 'end' | 'clients' | 'broke' | 'office'; blind: boolean; daily?: number; notes: Note[] }
+export interface State { id: string; size?: number; i: number; own: Record<string, number>; cash: number; loan: number; unit: number; peak: number; worst: number; mkt: number; mktPeak: number; mktWorst: number; trust: number; mood: number; idle: number; staff: number; office: number; called: number; promise: number | null; promised: number; paid: number; start: number; seen: number; units: number[]; mkts: number[]; trades: number[]; /** Day, what, how much (as a share of the firm, scaled by how it has done), and 1 if the broker did it. Games saved before the replay existed don't have it. */ moves?: [number, string, number, 1?][]; over: '' | 'end' | 'clients' | 'broke' | 'office'; blind: boolean; daily?: number; /** House rules this run was started with (see prefs.ts). */ rules?: string[]; notes: Note[] }
 export interface Note { i: number; kind: 'margin' | 'out' | 'in' | 'staff' | 'promise'; n: number }
 /** How hard the game is: the size of the firm you run. The prices and the three stars are the same for everyone. */
 export interface Size { name: string; level: string; k: number; staff: number; pay: number; saved: number; trust: number; start: number; touchy: number; push: number }
@@ -26,7 +26,10 @@ export const equity = (s: State) => Object.values(s.own).reduce((a, b) => a + b,
 export const invested = (s: State) => Object.values(s.own).reduce((a, b) => a + b, 0);
 /** What one employee, or the rent, costs for a month. */
 export const pay = (c: Firm) => c.aum * of(c).pay; export const costs = (c: Firm, s: State) => pay(c) * (s.staff + 1); export const income = (s: State) => equity(s) * .01 / 12;
-export const maxLoan = (c: Crash, s: State) => Math.max(0, equity(s) * (c.borrow - 1));
+const under = (s: State, rule: string) => Array.isArray(s.rules) && s.rules.includes(rule);
+/** Days until you can trade again, under the once-a-month house rule. Any number of trades on one day is fine. */
+export const resting = (d: Data, s: State) => { const last = s.trades.at(-1); return under(s, 'month') && last !== undefined && last < s.i ? Math.max(0, 28 - (d.t[s.i] - d.t[last])) : 0; };
+export const maxLoan = (c: Crash, s: State) => under(s, 'loan') ? 0 : Math.max(0, equity(s) * (c.borrow - 1));
 export function begin(c: Firm, d: Data, blind = false): State {
   const own: Record<string, number> = {}; for (const a of assets(c)) own[a] = 0;
   const st = assets(c).filter(isStock), tok = c.tokyo ? .35 : 0; for (const a of st) own[a] = a === 'tokyo' ? c.aum * tok : c.aum * (.7 - tok) / (st.length - (tok ? 1 : 0)); own.bond = c.aum * .2;
@@ -36,14 +39,14 @@ export function begin(c: Firm, d: Data, blind = false): State {
 function jot(s: State, a: string, x: number, broker?: 1) { if (!s.moves) return; for (let k = s.moves.length - 1; k >= 0 && s.moves[k][0] === s.i; k--) if (s.moves[k][1] === a && s.moves[k][3] === broker) { s.moves[k][2] += x; return; } s.moves.push(broker ? [s.i, a, x, 1] : [s.i, a, x]); }
 /** Buys or sells until you hold `dollars` of one thing. Buying is limited to your cash. */
 export function trade(c: Crash, d: Data, s: State, a: string, dollars: number) {
-  if (s.over || (a === 'gold' && !goldOpen(c, d, s.i))) return 0; const have = s.own[a], want = Math.max(0, dollars), before = equity(s), was = s.unit; let move = want - have; if (move > 0) move = Math.min(move, Math.max(0, s.cash) / (1 + c.fee)); if (Math.abs(move) < c.aum * .0005) return 0;
+  if (s.over || resting(d, s) || (a === 'gold' && !goldOpen(c, d, s.i))) return 0; const have = s.own[a], want = Math.max(0, dollars), before = equity(s), was = s.unit; let move = want - have; if (move > 0) move = Math.min(move, Math.max(0, s.cash) / (1 + c.fee)); if (Math.abs(move) < c.aum * .0005) return 0;
   s.own[a] = have + move; s.cash -= move + Math.abs(move) * c.fee; if (s.own[a] < 1) { s.cash += s.own[a]; s.own[a] = 0; } if (s.cash < 0 && s.cash > -1) s.cash = 0; s.unit *= equity(s) / before; if (s.trades.at(-1) !== s.i) s.trades.push(s.i); jot(s, a, move / before * was); return move;
 }
 export function borrow(c: Crash, s: State, dollars: number) { const want = clamp(dollars, 0, Math.max(s.loan, maxLoan(c, s))), up = want - s.loan; if (up < 0) { const back = Math.min(-up, Math.max(0, s.cash)); s.loan -= back; s.cash -= back; } else { s.loan += up; s.cash += up; } }
 /** Moves client money in (+) or out (−). It doesn't count as a gain or a loss. */
 function flow(c: Crash, s: State, dollars: number) { if (dollars >= 0) { s.cash += dollars; return; } let need = -dollars; const fromCash = Math.min(s.cash, need); s.cash -= fromCash; need -= fromCash; if (need > 0) { const all = invested(s), before = equity(s), k = Math.min(1, need * (1 + c.fee) / Math.max(1, all)); for (const a in s.own) s.own[a] *= 1 - k; const cost = need * c.fee; s.unit *= (before - need - cost) / Math.max(1, before - need); } }
 export function choose(c: Firm, s: State, o: Do) { s.mood = clamp(s.mood + (o.mood ?? 0), -40, 30); s.trust = clamp(s.trust + (o.mood ?? 0) * .5, 0, 100); s.office += (o.office ?? 0) * costs(c, s); if (o.aum) flow(c, s, equity(s) * o.aum); if (o.promise) { s.promise = s.unit; s.promised = s.i; } }
-export const canCall = (d: Data, s: State) => d.t[s.i] - s.called >= 45; export function call(c: Firm, d: Data, s: State) { if (!canCall(d, s)) return; s.called = d.t[s.i]; s.mood = clamp(s.mood + 7, -40, 30); s.office -= costs(c, s) * .35; }
+export const canCall = (d: Data, s: State) => !under(s, 'calls') && d.t[s.i] - s.called >= 45; export function call(c: Firm, d: Data, s: State) { if (!canCall(d, s)) return; s.called = d.t[s.i]; s.mood = clamp(s.mood + 7, -40, 30); s.office -= costs(c, s) * .35; }
 export const maxStaff = (s: State) => of(s).staff * 2; export const hire = (s: State, by: number) => { s.staff = clamp(s.staff + by, 1, maxStaff(s)); };
 /** Where client trust is heading, and the reasons, in points. */
 export function feelings(d: Data, s: State) {

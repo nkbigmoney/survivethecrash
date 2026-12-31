@@ -47,6 +47,8 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 | --- | --- |
 | ![The railroad panic, engraved like a banknote](brand/shots/1873.png) | <img src="brand/shots/phone.png" alt="A daily crash on a phone, with no dates" width="230"> |
 
+![The settings panel, with a firm's name, crest and color, and six styles for the desk](brand/shots/settings.png)
+
 ![The guide, pointing at the three stars and waiting for you to press Next](brand/shots/guide.png)
 
 ## Features
@@ -62,6 +64,12 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 - **Keep your clients.** They leave if you lose too much, fall far behind the market, break a promise or sit in cash for months.
 - **Run the office.** Fees pay for rent and staff. When client money shrinks, so do the fees.
 
+**Make it yours**
+- **Name your firm** and give it a crest and a color. The name goes on your desk, your results and what you share.
+- **Choose the look:** let the desk match the year, or keep one style for every crash. There's a dark mode, color-blind friendly colors and an option for less movement.
+- **Choose how it plays:** turn on sound, stop the clock only for decisions, hide the ticker or skip the slow motion on wild days.
+- **House rules** make a run harder: no borrowing, no calling clients, or one trading day a month. Your result says you kept them.
+
 **Live through it**
 - **295 real events** on the days they happened. Many come with a decision, like whether to pay a line of worried clients or lock the doors.
 - **The rules of the time.** Gold is off limits from 1933 to the end of 1974, you can borrow far more in 1929 than in 1962, and trades cost more in the past.
@@ -70,7 +78,7 @@ Every crash looks obvious on a chart afterward. I wanted to know what it feels l
 **Play for something**
 - **Three stars:** stay open, beat doing nothing by more than 1.5 points, and never be down more than half as much as the market. They light up while you play, and a dashed line on the chart shows where doing nothing would have left you.
 - **Daily crash:** one crash a day with no dates or headlines, the same for everyone. Survive it, then guess which one it was.
-- **14 badges**, such as Steady hands for making it through without a single trade.
+- **15 badges**, such as Steady hands for making it through without a single trade.
 - **A replay of your run** plays the whole crash back in a few seconds and marks your best and worst moves, with what each one made or cost you.
 - **Every ending** compares you with three simple plans and explains what really happened.
 - **Sign in with Google** (optional) and your stars and badges follow you to every device.

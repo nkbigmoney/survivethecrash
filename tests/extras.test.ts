@@ -1,6 +1,6 @@
 // Badges, the daily crash and drawing the chart's scale.
 import { readFileSync } from 'node:fs'; import { expect, test, vi } from 'vitest';
-import { BADGES, earned, fromRun } from '../src/badges.ts'; import { crashOf, POOL, today } from '../src/daily.ts'; import { CRASHES } from '../src/crashes.ts'; import { ask } from '../src/asks.ts'; import * as G from '../src/engine.ts'; import { blank, cleanSave, mergeSaves, type Best } from '../src/merge.js';
+import { BADGES, earned, fromRun } from '../src/badges.ts'; import { crashOf, POOL, today } from '../src/daily.ts'; import { CRASHES } from '../src/crashes.ts'; import { RULES } from '../src/prefs.ts'; import { ask } from '../src/asks.ts'; import * as G from '../src/engine.ts'; import { blank, cleanSave, mergeSaves, type Best } from '../src/merge.js';
 const best = (stars: number): Best => ({ stars, got: [stars > 0, stars > 1, stars > 2], made: 0, mkt: 0, plays: 1 }), by = (id: string) => CRASHES.find(c => c.id === id)!, data = (id: string): G.Data => JSON.parse(readFileSync(`public/data/${id}.json`, 'utf8'));
 const ids = (k: Parameters<typeof earned>[0]) => earned(k).map(b => b.id);
 /** Plays a whole crash, always picking the answer clients like most. */
@@ -20,6 +20,7 @@ test('every badge that depends on a run can really be earned', () => {
     run(id, (c, d, s) => { s.staff = Math.min(6, Math.floor(s.office / G.pay(c) / 3) + 3); if (G.canCall(d, s)) G.call(c, d, s); }),
     run(id, (c, d, s) => { if (s.i === 0) { G.borrow(c, s, G.maxLoan(c, s)); const st = G.assets(c).filter(G.isStock); for (const a of st) G.trade(c, d, s, a, s.own[a] + s.cash / st.length); } }),
     run(id, (c, d, s) => { if (s.i === 0) for (const a of G.assets(c)) G.trade(c, d, s, a, a === 'bond' ? 1e12 : 0); if (s.i === 1) G.trade(c, d, s, 'bond', 1e12); }),
+    run(id, (c, d, s) => { s.rules = RULES.map(r => r[0]); }),
   ]) { s.daily = 1; for (const b of fromRun(s)) got.add(b); }
   expect([...got].sort()).toEqual(BADGES.filter(b => b.run).map(b => b.id).sort());
 });
